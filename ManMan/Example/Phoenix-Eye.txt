@@ -1,0 +1,8 @@
+Rarity: RARE
+Phoenix Eye
+Gold Ring
+Implicits: 0
++110 to maximum Life
++32% to Fire Resistance
+30% increased Fire Damage
++60 to maximum Mana

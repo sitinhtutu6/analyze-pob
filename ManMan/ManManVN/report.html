@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>ManMan • Phân tích PoB2</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0d1219;--panel:#151d28;--line:#293747;--fg:#edf3fc;--mut:#a5b5c9;--teal:#5ee5c3;--gold:#ffcd82;--red:#ff9594;--blue:#92c9ff}
+body{background:var(--bg);margin:0;color:var(--fg);font:15px/1.55 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}aside{background:#101721;position:fixed;inset:0 auto 0 0;width:232px;border-right:1px solid var(--line);padding:30px 17px;display:flex;flex-direction:column;overflow:auto}header{display:flex;align-items:center;gap:12px;font-size:20px;letter-spacing:1px;font-weight:750;margin:0 10px 36px}header svg{width:37px;color:var(--teal)}header small{display:block;font-size:10px;letter-spacing:2.5px}button,input,textarea,select{font:inherit;background:#101824;color:var(--fg);border:1px solid #3e5064;border-radius:8px;padding:8px 12px;max-width:100%}button,select,summary{cursor:pointer}button:hover,summary:hover,button:focus-visible{color:var(--teal);border-color:var(--teal)}nav button{padding:11px;text-align:left;display:flex;align-items:center;gap:12px;background:none;border-color:transparent;width:100%;color:var(--mut);font-size:14px;font-weight:600;margin-bottom:4px}nav button.sel{background:#193331;color:var(--teal);border-color:#275048}nav svg{width:19px;flex-shrink:0}footer{margin-top:auto;padding:25px 8px 0;font-size:12px;color:var(--mut);line-height:2.35}kbd,.pill{display:inline-block;padding:2px 8px;border-radius:5px;background:#223142;font:12px/1.6 "Segoe UI",Arial;color:var(--blue);white-space:nowrap}kbd{margin-right:5px;font-weight:700}
+main{margin-left:232px;padding:32px clamp(20px,4vw,68px) 70px;max-width:1640px}.row,.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.bar{padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:24px}small,.mut{color:var(--mut)}small{font-size:13px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.9px;font-weight:700;color:var(--teal)}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.8px;margin:3px 0}h2{font-size:22px;margin:28px 0 13px}h3{font-size:17px;margin-bottom:10px}p{margin:8px 0;color:#c3d0de}b,strong{font-weight:650}article,.box,details{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;margin:14px 0;min-width:0}details{padding:13px 16px;margin:10px 0;border-radius:9px}summary{color:var(--blue);font-weight:600}.grid,.kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));margin:14px 0}.grid>*{margin:0}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis article{margin:0;position:relative;overflow:hidden;border-top:2px solid var(--accent);padding:16px 18px}.num{display:block;font-size:clamp(21px,2.1vw,31px);letter-spacing:-.6px;line-height:1.35;font-weight:650;color:var(--accent);margin:5px 0;overflow-wrap:anywhere}.good{color:var(--teal)}.bad{color:var(--red)}.gold{color:var(--gold)}.blue{color:var(--blue)}.notice,.math{background:#162c2b;border-left:3px solid var(--teal);padding:13px 17px;margin:14px 0;border-radius:4px 9px 9px 4px}.notice{background:#30291d;color:#ffdb9d;border-color:var(--gold)}.math{font-size:15px;line-height:1.8}.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:13px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:left;background:#141d27}td,th{padding:11px 14px;border-bottom:1px solid var(--line)}td:first-child,.wrap{white-space:normal;min-width:135px;overflow-wrap:anywhere}td small{display:block}tr:last-child td{border:0}th{background:#1e2a38;color:#b6c7db;font-size:12px;font-weight:600}tbody tr:hover{background:#1a2634}hr{border:0;border-bottom:1px solid var(--line);margin:16px 0}pre{font:14px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c3d7ef}textarea{width:100%;height:116px;resize:vertical}input[type=search]{width:330px}input[type=range]{width:100%;accent-color:var(--teal)}.meter{height:8px;background:#283847;border-radius:6px;overflow:hidden;margin:7px 0 15px}.meter i{display:block;height:100%;border-radius:6px}.stack{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.metric{padding:9px 0;border-bottom:1px solid var(--line)}.metric:last-child{border:0}.step{display:flex;gap:16px;margin:14px 0;align-items:flex-start}.step>b{background:#233d3e;color:var(--teal);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;flex-shrink:0}.step p{margin:0}#content{overflow-wrap:anywhere}.foot{margin-top:28px;border-top:1px solid var(--line);padding-top:13px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){aside{position:static;width:auto;padding:15px 16px 8px}header{margin:0 5px 12px;font-size:17px}header small,footer{display:none}nav{display:flex;overflow:auto}nav button{width:auto;white-space:nowrap;gap:7px}main{margin:0;padding:20px 15px 50px}.kpis article{padding:12px}.kpis,.grid{gap:10px}.bar{margin-bottom:16px}.row{gap:7px}article{padding:15px}}
+@media print{aside,button,input,select,textarea{display:none}main{margin:0;padding:0}*{color:#111!important;background:white!important}table{white-space:normal;font-size:11px}td,th{padding:5px}article,tr{break-inside:avoid}.scroll{overflow:visible}}
+.leaders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px;margin:12px 0 18px}
+.leaders>div,.pick{background:#14212b;border:1px solid #2a404e;border-radius:10px;padding:14px}
+.leaders strong{display:block;font-size:22px;color:var(--teal);padding:4px 0}
+.skillLink{background:none;border:0;color:#94ceff;padding:2px 0;text-align:left;white-space:normal;line-height:1.35;font-weight:600}
+.skillLink:hover{text-decoration:underline}.pick{margin:18px 0;scroll-margin-top:14px}.pick p{margin:10px 0 0;font-size:14px}
+.pick label{max-width:100%}.pick select{font-weight:600;color:var(--teal);max-width:min(450px,100%)}
+.bucket summary small{margin-left:12px;font-weight:400}.bucket td:nth-child(4){min-width:205px;white-space:normal}
+td .wrap{display:block;max-width:34rem}.scroll{scrollbar-color:#405366 #131e2b}
+@media print{.skillLink{display:inline-block!important}}
+</style></head>
+<body><aside><header><svg viewBox="0 0 40 42" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M3 31V7l17 17L37 7v24l-8 5V24l-9 9-9-9v12Z"/><path d="m14 7 6 6 6-6"/></svg><div>MANMAN<small>POB2 • VIỆT NAM</small></div></header><nav id="nav"></nav><footer><kbd>F7</kbd> Menu trong PoB2<br><kbd>F8</kbd> Phân tích build<br><kbd>F9</kbd> So item đã sao chép<br><kbd>F10</kbd> So item đang xem<br><hr>Chạy cục bộ · v1.2.0</footer></aside>
+<main><div id="top"></div><div id="content"></div><p class="foot mut">Đây là ảnh chụp số liệu tại thời điểm phân tích. Sau khi đổi build, nhấn F8 hoặc F9 trong PoB2 để tạo lại báo cáo.</p></main>
+<script type="application/json" id="data">@@REPORT@@</script>
+<script>
+"use strict";
+const ROOT=JSON.parse(document.getElementById("data").textContent),P=ROOT.player,B=ROOT.base||{}, $=id=>document.getElementById(id)
+let R=ROOT,O=R.o
+const esc=v=>String(v??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]))
+const num=v=>typeof v==="number"&&Number.isFinite(v)
+const f=(v,n=2)=>num(v)?v.toLocaleString("vi-VN",{maximumFractionDigits:Math.abs(v)>0&&Math.abs(v)<.01?5:n}):v==="∞"?"∞":"—"
+const pct=v=>num(v)?f(v)+"%":"—", mul=v=>num(v)?"×"+f(v,4):"—",plus=v=>v>0?"+":"",delta=(a,b)=>num(a)&&num(b)?a-b:null
+const ratio=(a,b)=>num(a)&&num(b)&&b>0?(a/b-1)*100:null
+function diff(v,unit="%"){return num(v)?'<b class="'+(v>1e-6?"good":v< -1e-6?"bad":"mut")+'">'+plus(v)+f(v)+unit+'</b>':"—"}
+const types={Physical:"Vật lý",Fire:"Lửa",Cold:"Lạnh",Lightning:"Sét",Chaos:"Hỗn mang"}
+const colors=["#ffbd86","#70e4c7","#a990fe","#80befa","#fc9ec0"]
+const card=(title,body)=>'<article><h3>'+title+'</h3>'+body+'</article>'
+const grid=(...parts)=>'<div class="grid">'+parts.join("")+'</div>'
+const stat=(a,b)=>'<div class="row metric"><span class="mut">'+a+'</span><b>'+b+'</b></div>'
+const badge=t=>'<span class="pill">'+esc(t)+'</span>'
+const tip=t=>'<div class="notice">'+t+'</div>', math=t=>'<div class="math">'+t+'</div>'
+const kpis=a=>'<div class="kpis">'+a.map(([t,v,s],i)=>'<article style="--accent:'+colors[i%5]+'"><small>'+t+'</small><span class="num">'+v+'</span><small>'+s+'</small></article>').join("")+'</div>'
+const table=(heads,rows)=>rows.length?'<div class="scroll"><table><thead><tr>'+heads.map(t=>'<th>'+t+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>':'<p>Không có dữ liệu phù hợp trong cấu hình này.</p>'
+const detail=(t,b)=>'<details><summary>'+t+'</summary>'+b+'</details>'
+const bar=(t,v,percent,i)=>'<div class="row"><span>'+t+'</span><b>'+v+'</b></div><div class="meter"><i style="width:'+Math.max(0,Math.min(100,percent||0))+'%;background:'+colors[i%5]+'"></i></div>'
+let mainTag=R.active.find(k=>k.main)||{tags:[],flags:{}},tag=t=>mainTag.tags.includes(t)
+const dkey=R.average&&num(O.AverageDamage)?"AverageDamage":"CombinedDPS",dlabel=dkey==="AverageDamage"?"TB mỗi lần":"Combined DPS"
+const low=Object.keys(types).filter(t=>num(P[t+"MaximumHitTaken"])).sort((a,b)=>P[a+"MaximumHitTaken"]-P[b+"MaximumHitTaken"])[0]
+const leaks=["Fire","Cold","Lightning","Chaos"].filter(t=>num(P[t+"Resist"])&&(num(P["Missing"+t+"Resist"])?P["Missing"+t+"Resist"]>0:P[t+"Resist"]<(P[t+"ResistMax"]??75)))
+const warning=()=>[...R.notes.map(x=>tip(esc(x))),...(P.ManaCostWarning?[tip("PoB cảnh báo không đủ mana cho một lần dùng. Kiểm tra chi phí và lượng mana khả dụng trước khi tin vào DPS.")]:[]),...(R.groups.flatMap(g=>g.gems.filter(x=>x.error).map(x=>tip("Gem chưa được nhận diện · "+esc(x.name)+" — "+esc(x.error))))),...((R.items.some(t=>t.unknown))?[tip("Một số mod đang mặc chưa được PoB hiểu đầy đủ. Xem mục Dịch trang bị.")]:[])].join("")
+const glossary={"damage from skill":"sát thương gốc kỹ năng","damage from weapon":"sát thương vũ khí","added damage":"sát thương cộng thẳng","effective DPS modifier from enemy debuffs":"hệ số hiệu ứng bất lợi trên địch","effective DPS modifier":"hệ số hiệu dụng","total damage":"tổng sát thương","base damage":"sát thương gốc","hit damage":"sát thương đòn đánh","portion of total damage":"tỉ trọng sát thương","cast rate":"tốc độ thi triển","attack rate":"tốc độ đánh","average hit":"hit trung bình","crit chance":"tỉ lệ chí mạng","increased/reduced":"tăng/giảm cộng dồn","more/less":"hệ số nhân","base":"gốc","enemy poise":"ngưỡng tích lũy của địch","enemy level":"cấp mục tiêu","total average number of hits you can take":"số hit trung bình chịu được","total incoming damage":"tổng sát thương đầu vào","total damage you can take":"tổng sát thương chịu được","average dps for all ignites":"DPS trung bình của toàn bộ Ignite","total base dps per ignite":"DPS gốc mỗi Ignite","ailment magnitude effect":"hệ số cường độ trạng thái","avg ailment stacks":"số lớp trạng thái trung bình","base damage per second":"sát thương gốc mỗi giây","per second":"mỗi giây","average freeze buildup":"tích lũy đóng băng trung bình","ailment dps range":"khoảng DPS của trạng thái","damage from non-crits":"sát thương từ hit thường","damage from crits":"sát thương từ hit chí mạng"}
+function explain(lines){
+ const re=new RegExp("\\b("+Object.keys(glossary).sort((a,b)=>b.length-a.length).join("|")+")\\b","gi")
+ return esc(lines.join("\n").replace(re,t=>glossary[t.toLowerCase()]))
+}
+const raws=(keys,obj=R.breakdown)=>keys.filter(k=>obj[k]?.length).map(k=>detail("PoB · "+esc(k),'<pre>'+explain(obj[k])+'</pre>')).join("")
+const roster=ROOT.active.map((sk,i)=>({sk,i,d:sk.main?ROOT:sk.detail})).filter(x=>x.d&&x.sk.enabled!==false)
+let focus=roster.find(x=>x.sk.main)?.i??roster[0]?.i??0
+const scopeName=x=>(x.sk.index?"#"+x.sk.index+" · ":"")+x.sk.name+(x.d.minion?" / "+x.d.name:x.d.part?" / "+x.d.part:"")
+const skillBtn=(x,page,txt)=>'<button class="skillLink" data-index="'+x.i+'" data-page="'+page+'">'+esc(txt||scopeName(x))+'</button>'
+const role=x=>x.sk.reason?"Không khả dụng":x.d.minion?"Đệ tử":x.d.average?"TB mỗi lần":x.d.o.TotalDotDPS>0&&!(x.d.o.TotalDPS>0)?"DoT":x.d.o.CombinedDPS>0?"Gây sát thương":/curse|weakness|mark/i.test(x.sk.name)||x.sk.flags.curse?"Nguyền rủa":"Hỗ trợ / chưa có DPS"
+const zone=o=>o.AreaOfEffectRadiusMetres
+const chance=o=>o.ShockChanceOnHit
+const ignite=o=>o.TotalIgniteDPS??o.IgniteDPS
+const hasArea=x=>x.sk.tags.includes("Area")||x.sk.flags.area||x.d.o.AreaOfEffectMod>0||zone(x.d.o)>0
+const topOf=fn=>roster.filter(x=>num(fn(x))&&fn(x)>0).sort((a,b)=>fn(b)-fn(a))[0]
+const leaders=[
+ ["DoT / giây",x=>x.d.o.TotalDotDPS,f],["Ignite / giây",x=>ignite(x.d.o),f],
+ ["Tích lũy Freeze",x=>x.d.o.FreezeBuildupAvg,pct],["Shock trên hit thường",x=>chance(x.d.o),pct],
+ ["Bán kính AoE",x=>zone(x.d.o),v=>f(v)+" m"]]
+function highlights(){
+ return '<div class="leaders">'+leaders.map(([n,fn,fmt])=>{
+ const best=topOf(fn)
+ return '<div><small>'+n+'</small><strong>'+ (best?fmt(fn(best)):"—")+'</strong>'+(best?skillBtn(best,4,best.sk.name):'<small>Chưa có giá trị dương</small>')+'</div>'
+ }).join("")+'</div>'
+}
+function rosterTable(status=false,page=1){
+ const head=status?["Kỹ năng","DoT / s","Ignite / s","Độc / s","Bleed / s","Freeze¹","Shock²","AoE³"]:["Kỹ năng","Bộ","Hit DPS","DoT / s","Combined","Crit","AoE³","Xem"]
+ const rows=roster.map(x=>{
+  const o=x.d.o
+  const name=skillBtn(x,page)+'<small>'+role(x)+(x.sk.main?' · Chính':'')+(x.sk.full?' · Full DPS':'')+'</small>'
+  const aoe=num(zone(o))?f(zone(o))+' m':hasArea(x)?(num(o.AreaOfEffectMod)?mul(o.AreaOfEffectMod):"Có vùng"):"—"
+  if(status)return [name,f(o.TotalDotDPS),f(ignite(o)),f(o.TotalPoisonDPS??o.PoisonDPS),f(o.TotalBleedDPS??o.BleedDPS),pct(o.FreezeBuildupAvg),pct(chance(o)),aoe]
+  return [name,f(x.d.weapon),f(o.TotalDPS),f(o.TotalDotDPS),x.d.average?f(o.AverageDamage)+' / lần':f(o.CombinedDPS),pct(o.CritChance),aoe,skillBtn(x,4,"Trạng thái")]
+ })
+ return table(head,rows)+'<small>'+(status?'¹ Mức tích lũy trung bình. ² Xác suất trên hit thường. ':'')+'³ Bán kính nếu có, nếu thiếu thì hiện hệ số diện tích hoặc thẻ vùng. Dấu — là thiếu số liệu. Chọn tên để xem nguồn.</small>'
+}
+function audit(){
+ let rest=ROOT.groups.filter(g=>!g.enabled||!g.count||g.gems.some(t=>!t.enabled||t.error))
+ let failed=ROOT.active.filter(x=>x.failure)
+ const rows=rest.map(g=>['#'+g.index+' · '+esc(g.gems.map(v=>v.name).join(", ")||g.name),!g.enabled?"Nhóm đã tắt":!g.count?"PoB không trả kỹ năng hoạt động":"Có gem tắt hoặc lỗi",esc(g.gems.filter(v=>!v.enabled||v.error).map(v=>v.name+" · "+(v.error||"Tắt")).join(" / "))])
+ failed.forEach(s=>rows.push([esc(s.name),"Không tính được",esc(s.failure)]))
+ return rows.length?detail("Nhóm bị tắt, thiếu hoặc lỗi · "+rows.length,table(["Nhóm","Trạng thái","Chi tiết"],rows)):""
+}
+function summaryAll(){
+ const best=topOf(x=>x.d.average?0:x.d.o.CombinedDPS)
+ return kpis([["Kỹ năng đã tính",roster.length,ROOT.groups.length+" nhóm trong bộ gem"],["Full DPS của PoB",P.FullDPS>0?f(P.FullDPS):"—","Theo nhóm đã đánh dấu"],["Combined cao nhất",best?f(best.d.o.CombinedDPS):"—",best?esc(best.sk.name):"Chưa có DPS"],["EHP",f(P.TotalEHP),"Theo bộ vũ khí chính"]])+
+ '<div class="row"><h2>Tất cả kỹ năng</h2><button id="openStatus">So sánh DoT & trạng thái</button></div>'+rosterTable(false)+
+ '<p>Tính riêng từng kỹ năng đang bật, kể cả kỹ năng ngoài Full DPS. Không cộng cơ học các hàng vì có thể dùng chung thời gian thi triển, bộ vũ khí hay giới hạn trạng thái.</p>'+audit()+
+ '<h2>Nguồn cao nhất theo từng hiệu ứng</h2>'+highlights()+
+ '<p class="mut">Các giá trị cao nhất là kết quả từng kỹ năng. Cùng một hiệu ứng có thể do nhiều skill gây ra. Xem Full DPS ở Combo để đối chiếu phần PoB thực sự cộng.</p>'
+}
+function pickBar(i){
+ const x=roster.find(t=>t.i===focus)||roster[0]
+ if(!x)return ""
+ return '<div class="pick"><div class="row"><label>Kỹ năng đang xem &nbsp; <select id="pick">'+roster.map(t=>'<option value="'+t.i+'" '+(t.i===focus?"selected":"")+'>'+esc(scopeName(t))+(t.sk.main?" · chính":"")+'</option>').join("")+'</select></label><button id="openAll">Tất cả '+roster.length+' kỹ năng</button></div>'+
+ '<p>'+badge(role(x))+' &nbsp; '+(x.d.levelGem?'Cấp hiệu dụng '+f(x.d.levelGem)+' · ':'')+'Bộ vũ khí '+f(x.d.weapon)+(x.d.supports?.length?' · Hỗ trợ '+x.d.supports.map(esc).join(", "):"")+'</p>'+
+ (x.sk.reason?tip(esc(x.sk.reason)):"")+(x.d.traceError?tip(esc(x.d.traceError)):"")+'</div>'
+}
+function simulationTable(){
+ const z=ROOT.scenario
+ if(!z)return tip("PoB chưa trả kết quả cho kịch bản tất cả nhóm. Vẫn có thể xem từng skill ở bảng phía trên.")
+ const sourceKeys={"Best Ignite DPS":"Ignite","Best Poison DPS":"Độc","Best Bleed DPS":"Chảy máu","Full DoT DPS":"DoT kỹ năng","Best Burning Ground DPS":"Vùng cháy","Best Caustic Ground DPS":"Vùng độc","Best Corr. Blood DPS":"Máu tha hóa","Full Culling DPS":"Kết liễu"}
+ const display=z.skills.map(v=>[esc(sourceKeys[v.name]||v.name),esc(v.source||v.skillPart||"—"),f(v.dps),f(v.count)])
+ return '<h2>Đối chiếu hai cấu hình Full DPS</h2>'+table(["Phạm vi","Full DPS","Trong đó DoT / giây"],[
+  ["Đã chọn trong PoB",f(P.FullDPS),f(P.FullDotDPS)],
+  ["Giả lập tất cả nhóm đang bật",f(z.combinedDPS),f(z.TotalDotDPS)]
+ ])+detail("Các nguồn PoB giữ lại khi thử tất cả nhóm",table(["Thành phần","Nguồn hoặc biến thể","DPS","Số lượng"],display))+
+ '<p>Phép thử đánh dấu tất cả nhóm đang bật trên bản sao. PoB áp dụng quy tắc cộng dồn của từng trạng thái. Hai skill cần tự thi triển, các bộ vũ khí khác nhau và hiệu ứng có thời gian hồi có thể không duy trì được cùng lúc.</p>'
+}
+function ailmentBase(){
+ const hits=R.mods.filter(m=>m.group==="hit"&&!/Accuracy|Speed|Penetration|ProjectileCount/.test(m.key))
+ if(!hits.length)return ""
+ return detail("Nguồn của hit gây trạng thái · "+hits.length+" dòng",'<p>Các dòng dưới tạo hit đầu vào. PoB chỉ lấy phần sát thương đủ điều kiện cho từng trạng thái. Không nhân lại Increased hay More của hit vào DoT.</p>'+grouped(hits,false))
+}
+
+function allEffects(){
+ const total=P.FullDotDPS
+ return '<h2>Hiệu ứng trên toàn bộ kỹ năng</h2>'+highlights()+rosterTable(true,4)+simulationTable()+
+ '<p>Full DoT DPS theo cấu hình PoB <b>'+f(total)+'</b>. Các nhóm chưa bật Include in Full DPS vẫn có kết quả riêng trong bảng. Freeze và Shock không phải các dòng sát thương để cộng vào DPS.</p>'
+}
+function areaInfo(){
+ const main=zone(O),secondary=O.AreaOfEffectRadiusSecondaryMetres,t=O.AreaOfEffectRadiusTertiaryMetres
+ const has=hasArea(roster.find(x=>x.i===focus)||{sk:mainTag,d:R})
+ return card("AoE · Vùng tác dụng",has?grid(stat("Hệ số diện tích",mul(O.AreaOfEffectMod)),stat("Bán kính chính",num(main)?f(main)+" m":"—"))+
+ (num(secondary)?stat("Bán kính phụ",f(secondary)+" m"):"")+(num(t)?stat("Bán kính thứ ba",f(t)+" m"):"")+
+ '<p>AoE mô tả phạm vi tác dụng. Vùng lớn hơn có thể trúng nhiều địch hơn. Hệ số diện tích không nhân thẳng vào sát thương trên một mục tiêu.</p>'+raws(["AreaOfEffectMod","AreaOfEffectRadius","AreaOfEffectRadiusSecondary","AreaOfEffectRadiusTertiary"]):'<p>Phần kỹ năng đang dùng chưa trả về thông tin vùng. Chọn skill có bán kính hoặc hệ số AoE ở bảng trên.</p>')
+}
+function choose(i,idx){
+ focus=idx;go(i)
+ if(i===4)$("pick")?.closest(".pick")?.scrollIntoView({block:"start"})
+}
+$("content").addEventListener("click",e=>{
+ const t=e.target.closest("button[data-index]")
+ if(t)choose(+t.dataset.page,+t.dataset.index)
+ if(e.target.id==="openAll")go(0)
+ if(e.target.id==="openStatus")go(4)
+ if(e.target.id==="jumpSource")$("filter").closest(".stack").scrollIntoView({block:"center"})
+})
+
+const tabs=[
+["Tổng quan","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",overview],
+["Sát thương","m13 2-10 12h8l-1 8 11-13h-9Z",damage],
+["Chống chịu","M12 2 3 6v6q1 6 9 10 8-4 9-10V6Z M8 12l3 3 5-6",defence],
+["Chí mạng","M12 2v5m0 10v5M2 12h5m10 0h5M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M11 12h2",crit],
+["DoT, AoE & trạng thái","M12 2Q4 12 5 15a7 7 0 0 0 14 0Q19 11 12 2ZM9 15q0 3 3 3",ailment],
+["Combo kỹ năng","M9 7H5a3 3 0 0 0-3 3v4a3 3 0 0 0 3 3h4M15 7h4a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-4M7 12h10",combo],
+["So trang bị","M4 6h16l-4-4M20 18H4l4 4M12 3v18",items],
+["Gợi ý nâng cấp","M3 20V4m0 16h18M6 15l5-5 4 3 6-8m-6 0h6v6",upgrade],
+["Dịch trang bị","M2 5h13M8 2v3M5 8q3 6 8 7M13 5q-2 8-10 12m10 4 4-12 5 12m-7-4h5",translate]]
+function go(i){
+ const isSkill=[1,3,4].includes(i),cur=roster.find(x=>x.i===focus)
+ R=isSkill&&cur?Object.assign({},ROOT,cur.d):ROOT
+ O=R.o
+ mainTag=(isSkill?cur?.sk:ROOT.active.find(x=>x.main))||{tags:[],flags:{}}
+ const heading=isSkill&&cur?scopeName(cur):i===0||i===5?"Toàn bộ kỹ năng":ROOT.name
+ $("nav").innerHTML=tabs.map(([t,path],j)=>'<button data-i="'+j+'" class="'+(i===j?'sel':'')+'"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>'+t+'</button>').join("")
+ $("top").innerHTML='<div class="bar"><div><span class="eyebrow">'+(R.demo?"BẢN MẪU · ":"")+'POB2 '+esc(R.version)+' &nbsp; / &nbsp; '+tabs[i][0]+'</span><h1>'+esc(heading)+'</h1><small>'+esc(R.build)+' &nbsp; · &nbsp; Cấp '+f(R.level)+' &nbsp; · &nbsp; Bộ vũ khí '+f(R.weapon)+' &nbsp; · &nbsp; '+esc(R.config.enemyIsBoss||"Mục tiêu mặc định")+'</small></div><div><small>'+esc(R.at)+'</small> &nbsp; <button id="print">In / PDF</button></div></div>'
+ $("print").onclick=()=>window.print()
+ $("content").innerHTML=(i===4?allEffects():"")+(isSkill?pickBar(i):"")+tabs[i][2]()
+ if($("pick"))$("pick").onchange=e=>choose(i,+e.target.value)
+ if($("filter")){ $("filter").oninput=filterMods; $("kind").onchange=filterMods;$("origin").onchange=filterMods;filterMods() }
+ if($("goal")){ $("goal").onchange=rank;$("cost").onchange=rank;rank() }
+ if($("raw"))$("raw").oninput=translateRaw
+ if($("uptime")){$("uptime").oninput=simulate;$("seconds").oninput=simulate;$("pool").onchange=simulate;$("pool").oninput=simulate;simulate()}
+ window.scrollTo(0,0)
+}
+$("nav").onclick=e=>{const btn=e.target.closest("button");if(btn)go(+btn.dataset.i)}
+function purpose(){
+ const speed=P.EffectiveMovementSpeedMod||1
+ const area=roster.filter(x=>(hasArea(x)||x.sk.tags.includes("Projectile")||x.sk.flags.chaining)&&x.d.o.CombinedDPS>0)
+ const cull=roster.filter(x=>x.d.o.CullMultiplier>1||x.d.o.CullingDPS>0)
+ const sustain=roster.filter(x=>x.d.o.CombinedDPS>0&&!x.d.average&&(x.d.o.TotalDotDPS/x.d.o.CombinedDPS>=.4||x.sk.flags.channelling))
+ const tank=P.TotalEHP>0&&P.Life>0&&P.TotalEHP>=4*P.Life&&P.PhysicalMaximumHitTaken>P.Life*1.5
+ const roles=[]
+ if(cull.length)roles.push("Kết liễu")
+ if(speed>=1.4)roles.push("Tốc độ")
+ if(tank)roles.push("Chống chịu")
+ if(area.length)roles.push("Dọn quái")
+ if(sustain.length)roles.push("Đánh boss")
+ const links=(a,page)=>a.map(x=>skillBtn(x,page,x.sk.name)).join(", ")
+ return card("Thiên hướng toàn build",'<div class="stack">'+(roles.length?roles.map(badge).join(""):"Chưa đủ tín hiệu")+'</div><p>'+(area.length?'Dọn quái bằng vùng, đạn hoặc nảy · '+links(area,1):'Chưa thấy nguồn sát thương có độ phủ rõ ràng.')+'</p><p>'+(sustain.length?'Thử duy trì trên boss · '+links(sustain,4)+'. Kiểm tra thời gian mục tiêu ở trong vùng.':'Đánh boss cần kiểm tra thời gian tung chiêu và tắt buff chỉ có sau khi hạ quái.')+'</p><p>'+(cull.length?'Nguồn kết liễu · '+links(cull,1):'Chưa thấy lợi ích kết liễu trong các kỹ năng đã tính.')+'</p>'+stat("Tốc độ chạy",mul(speed))+detail("Tiêu chí gợi ý","Xét mọi skill đang bật. Boss dựa trên vận chiêu hoặc DoT ≥ 40% Combined của ít nhất một skill. Tốc độ từ ×1,4. Chống chịu khi EHP ≥ 4 lần máu và ngưỡng hit vật lý > 1,5 lần máu. Phòng thủ theo bộ chính. CI, ES, khả năng duy trì và cấu hình địch có thể làm sai nhận định."))
+}
+function overview(){
+ let vals=Object.keys(types).map(t=>[types[t],P[t+"MaximumHitTaken"]]).filter(t=>num(t[1])),max=Math.max(1,...vals.map(t=>t[1]))
+ let best=R.probes.filter(x=>x.out[dkey]>R.probeBase?.[dkey]).sort((a,b)=>b.out[dkey]-a.out[dkey])[0]
+ return summaryAll()+warning()+
+ grid(purpose(),card("Ngưỡng chịu một đòn",vals.map(([t,v],i)=>bar(t,f(v),100*v/max,i)).join("")+'<small>So sánh đòn thuần từng loại. Thanh dài hơn tương ứng ngưỡng cao hơn.</small>'))+
+ '<h2>Ưu tiên cho '+esc(ROOT.name)+'</h2>'+grid(card("01 &nbsp; Sát thương",best?'<b class="good">'+esc(best.name)+'</b><p>'+diff(ratio(best.out[dkey],R.probeBase[dkey]))+' '+dlabel+' trong các mẫu đã thử. Xem thêm ở Gợi ý nâng cấp.</p>':'Xem các nguồn đang hoạt động trong tab Sát thương.'),card("02 &nbsp; Phòng thủ",'<p>'+(low?'Ngưỡng thấp nhất là '+types[low].toLowerCase()+' với <b>'+f(P[low+"MaximumHitTaken"])+'</b>. ':'')+(leaks.length?'Kiểm tra kháng '+leaks.map(t=>types[t].toLowerCase()).join(", ")+' so với trần.':'So ngưỡng chịu hit với tình huống thực tế.')+'</p>'),card("03 &nbsp; Duy trì kỹ năng",stat("Chi phí mana / giây",f(P.ManaPerSecondCost))+stat("Hồi mana / giây",f(P.ManaRegen))+'<p>Kiểm tra thêm hút mana, bình và thời gian di chuyển.</p>'))+
+ detail("Cấu hình đã đọc",'<pre>'+esc(JSON.stringify(R.config,null,2))+'</pre>')+
+ '<small>'+R.nodes.length+' đường đi · '+R.probes.length+' mod thử · '+R.skipped+' phép thử hoặc truy vấn bỏ qua. '+(R.demo?'Build minh họa có Custom Modifiers.':'')+'</small>'
+}
+function source(group){
+ return '<h2>Nguồn theo từng hạng mục</h2><div class="stack"><input aria-label="Lọc nguồn" type="search" id="filter" placeholder="Tên item, node, chỉ số…"><select aria-label="Loại nguồn" id="origin"><option value="">Mọi nguồn</option><option value="node">Node</option><option value="item">Item</option><option value="jewel">Jewel</option><option value="skill">Kỹ năng</option><option value="other">Nguồn khác</option></select><select aria-label="Loại mod" id="kind"><option value="">Mọi loại mod</option>'+["BASE","INC","MORE","GEM","LOCAL","OVERRIDE","FLAG"].map(t=>'<option>'+t+'</option>').join("")+'</select></div><div id="sources" data-group="'+group+'"></div><small>Tên item kèm ô trang bị. Jewel trên cây kèm số ô. Dòng gốc chỉ hiện khi xác định được. PoB lọc mod theo ngữ cảnh. Một mod có thể xuất hiện cho nhiều tay, loại sát thương hoặc trạng thái. Các dòng không phải phần trăm đóng góp độc lập.</small>'
+}
+const names={"Gem.level":"Cấp gem","Gem.quality":"Chất lượng gem",AreaOfEffect:"Phạm vi ảnh hưởng",ProjectileCount:"Số đạn",Accuracy:"Độ chính xác",Life:"Máu",Mana:"Mana",EnergyShield:"Khiên năng lượng",Armour:"Giáp",Evasion:"Né tránh",Damage:"Sát thương",CritChance:"Tỉ lệ chí mạng",CritMultiplier:"Thưởng chí mạng",CritChanceCap:"Trần chí mạng",DamageTakenFromManaBeforeLife:"Mana chịu trước máu",BlockChance:"Cơ hội chặn",Speed:"Tốc độ",ElementalDamage:"Sát thương nguyên tố",EnemyFreezeBuildup:"Tích lũy đóng băng",EnemyShockMagnitude:"Cường độ sốc",AilmentMagnitude:"Cường độ trạng thái",Defences:"Phòng thủ",MovementSpeed:"Tốc độ chạy"}
+for(let k in types)for(let [s,t] of Object.entries({Base:"Gốc",Penetration:"Xuyên kháng",Damage:"Sát thương",Min:"Tối thiểu",Max:"Tối đa",Resist:"Kháng",ResistMax:"Trần kháng",DamageTaken:"Sát thương nhận"}))names[k+s]=t+" "+types[k].toLowerCase()
+const sourcesVI={node:"Node",item:"Item",jewel:"Jewel",skill:"Kỹ năng",other:"Nguồn khác"}
+const sourceValue=m=>m.value===true?"Có":m.value===false?"Không":typeof m.value==="string"?esc(m.value):f(m.value)+(["MORE","INC"].includes(m.kind)||/Penetration|DamageConvertTo|DamageGainAs/.test(m.key)?"%":"")
+function category(m){
+ const k=m.key
+ if(m.group==="def")return "Chống chịu"
+ if(m.group==="crit")return /Multiplier/.test(k)?"Crit Bonus · Thưởng chí mạng":"Crit Chance · Tỉ lệ chí mạng"
+ if(m.group==="ail"){
+  if(m.scope==="AoE")return "AoE · Phạm vi"
+  if(/ignite/i.test(m.scope+k))return "Ignite · Đốt cháy"
+  if(/poison/i.test(m.scope+k))return "Poison · Độc"
+  if(/bleed/i.test(m.scope+k))return "Bleed · Chảy máu"
+  if(/freeze|poise|immobilisation/i.test(k))return "Freeze · Tích lũy"
+  if(/shock/i.test(k))return "Shock · Sốc"
+  if(m.scope.startsWith("dot"))return "DoT · Sát thương theo thời gian"
+  return "Trạng thái chung và mục tiêu"
+ }
+ if(m.kind==="GEM")return "Cấp và chất lượng gem"
+ if(/ConvertTo|GainAs/.test(k))return "Chuyển đổi và nhận thêm"
+ if(/Penetration|Resistance/.test(k))return "Xuyên kháng"
+ if(/Speed|Accuracy|ProjectileCount|Cull|DoubleDamage|TripleDamage/.test(k))return "Tốc độ, chính xác và cơ chế khác"
+ if(m.kind==="INC")return "Increased / Reduced · Cộng dồn"
+ if(m.kind==="MORE")return "More / Less · Nhân"
+ if(/Base$/.test(k))return "Gốc · Kỹ năng hoặc vũ khí"
+ if(m.kind==="BASE")return "Flat · Cộng thẳng"
+ return "Cơ chế khác"
+}
+function modTable(rows){
+ return table(["Chỉ số","Loại","Giá trị","Nguồn và dòng gốc","Ngữ cảnh"],rows.map(m=>[esc(names[m.key]||m.key)+(names[m.key]?'<small>'+esc(m.key)+'</small>':""),badge(m.kind),sourceValue(m),'<span class="wrap">'+esc(m.src)+'</span><small class="wrap">'+esc(m.line)+'</small>',esc(m.scope)]))
+}
+function elementDetail(d,a){
+ const t=d.type,el=["Fire","Cold","Lightning"].includes(t)
+ const chosen=R.mods.filter(m=>m.group==="hit"&&m.scope===a.name&&(
+  [t+"Base",t+"Min",t+"Max",t+"Damage","Min"+t+"Damage","Max"+t+"Damage","Damage",t+"Penetration"].includes(m.key)||
+  el&&["ElementalDamage","ElementalPenetration"].includes(m.key)||m.key.endsWith("ConvertTo"+t)||m.key.endsWith("GainAs"+t)))
+ return chosen.length?detail("Nguồn "+types[t].toLowerCase()+" · "+chosen.length+" dòng",grouped(chosen,false)):""
+}
+function grouped(rows,fold=true){
+ const grouper=new Map()
+ for(const m of rows){
+  const k=category(m)
+  if(!grouper.has(k))grouper.set(k,[])
+  grouper.get(k).push(m)
+ }
+ const priority=["Gốc","Flat","Increased","More","Cấp","Chuyển","Xuyên","AoE","DoT","Ignite","Freeze","Shock","Poison","Bleed","Crit"]
+ const order=k=>{const n=priority.findIndex(s=>k.startsWith(s));return n<0?99:n}
+ return [...grouper].sort(([a],[b])=>order(a)-order(b)).map(([k,ms])=>{
+  const count=Object.keys(sourcesVI).map(c=>{const n=ms.filter(m=>m.category===c).length;return n?sourcesVI[c]+" "+n:""}).filter(Boolean).join(" · ")
+  return fold?'<details class="bucket" open><summary>'+esc(k)+' <small>'+esc(count)+'</small></summary>'+modTable(ms)+'</details>':'<h3>'+esc(k)+'</h3>'+modTable(ms)
+ }).join("")||'<p>Không có nguồn khớp bộ lọc. Một số cơ chế PoB chỉ trả về tổng.</p>'
+}
+function filterMods(){
+ let q=$("filter").value.toLowerCase(),kind=$("kind").value,group=$("sources").dataset.group,origin=$("origin").value
+ let rows=R.mods.filter(m=>m.group===group&&(!origin||m.category===origin)&&(!kind||m.kind===kind)&&[m.key,names[m.key],m.line,m.src,m.scope,m.raw,category(m)].join(" ").toLowerCase().includes(q))
+ $("sources").innerHTML=grouped(rows)
+}
+function damage(){
+ return '<button id="jumpSource">Xem nguồn theo hạng mục ↓</button>'+kpis([["Hit trung bình",f(O.AverageHit),"Có tính chí mạng"],["Đánh trúng",pct(O.HitChance),"Hit Chance"],["Tốc độ",f(O.HitSpeed??O.Speed,3),"Lần / giây"],["DPS hit",f(O.TotalDPS),"Total DPS"]])+
+ (R.average?tip("PoB hiển thị sát thương trung bình mỗi lần dùng cho kỹ năng này. Không suy ra DPS duy trì từ con số đó."):"")+
+ math("<b>Hit đơn giản</b> ≈ (gốc + flat đã hiệu chỉnh) × (1 + tổng increased − tổng reduced) × tích (1 + more) × tích (1 − less) × hệ số mục tiêu.")+
+ '<p>Đổi % sang số thập phân. Ví dụ 100 gốc + 20 flat, hai dòng increased 30% và 20%, hai dòng more 10% và 20% cho 120 × 1,5 × 1,1 × 1,2 = <b>237,6</b> trước kháng và crit.</p>'+
+ R.passes.map(a=>'<h2>'+esc(a.name)+' · '+esc(a.origin)+'</h2>'+a.damage.map(d=>card(types[d.type]+' · '+f(d.avg)+' mỗi hit thường',table(["Nguồn","Gốc + flat","Increased","More","Trước mục tiêu"],d.rows.map(r=>[esc(r.source),esc(r.base),esc(r.inc||"×1"),esc(r.more||"×1"),esc(r.total)]))+'<p>Hệ số đối thủ '+mul(d.eff)+'. Bảng tách riêng các nhánh chuyển đổi nếu PoB cung cấp.</p>'+elementDetail(d,a)+detail("Các bước từ Calcs",'<pre>'+explain(d.lines)+'</pre>'))).join("")+raws(["AverageHit","TotalDPS"],a.lines)).join("")+
+ card("Từ hit đến DPS",'<p>PoB chọn kỹ năng, cấp gem và bộ vũ khí. Sau đó lọc cờ kỹ năng, điều kiện, mod trang bị và cây, rồi xử lý chuyển đổi, kháng, xuyên kháng và hiệu ứng trên mục tiêu.</p><p>Với đòn thông thường, lấy hit trung bình đã tính crit × xác suất trúng × số hit mỗi giây × hệ số số lần trúng. Skill kích hoạt, hai tay và hồi chiêu có thể dùng tốc độ khác.</p>'+stat("Average Damage",f(O.AverageDamage))+stat("DpsMultiplier",mul(O.DpsMultiplier))+stat("Combined DPS",f(O.CombinedDPS))+stat("Full DPS",f(P.FullDPS))+'<p>Combined có thể gồm DoT, impale và culling. Full DPS dùng các nhóm được chọn và quy tắc cộng dồn riêng. Không cộng hai chỉ số này.</p>')+source("hit")
+}
+function defence(){
+ return kpis([["Máu khả dụng",f(P.LifeUnreserved),"Tổng "+f(P.Life)],["Khiên năng lượng",f(P.EnergyShield),"Energy Shield"],["Mana khả dụng",f(P.ManaUnreserved),"Trước máu "+pct(P.sharedMindOverMatter)],["EHP",f(P.TotalEHP),"Theo đòn đã cấu hình"]])+
+ math("EHP = số đòn trung bình chịu được × sát thương đầu vào mỗi đòn<br><b>"+f(P.TotalNumberOfHits,5)+" × "+f(P.totalEnemyDamageIn)+" ≈ "+f(P.TotalEHP)+"</b>")+
+ grid(card("Giảm sát thương",stat("Giáp",f(P.Armour))+stat("Giảm vật lý",pct(P.PhysicalDamageReduction))+'<p>Hiệu quả giáp phụ thuộc độ lớn của đòn. Đổi sát thương địch trong Configuration để đánh giá cú đánh mạnh.</p>'),card("Tránh và chặn",stat("Điểm né",f(P.Evasion))+stat("Né theo cấu hình",pct(P.ConfiguredEvadeChance))+stat("Chặn",pct(P.BlockChance))+'<p>Né tăng khả năng sống qua nhiều hit. Một đòn lọt qua vẫn có thể hạ nhân vật.</p>'))+
+ '<p>Chỉ tính phần mana được cơ chế chuyển sát thương cho phép, trong giới hạn mana còn trống. ES có thể bị xuyên qua. Xem cột bể chịu hit của từng loại thay vì cộng thẳng HP + ES + mana.</p>'+
+ table(["Loại","Kháng","Mana trước máu","Bể chịu hit","Hit tối đa","EHP với DoT"],Object.keys(types).map(t=>[types[t],pct(P[t+"Resist"]),pct(P[t+"MindOverMatter"]),f(P[t+"TotalHitPool"]),f(P[t+"MaximumHitTaken"]),f(P[t+"DotEHP"])]))+
+ attribution()+raws(["TotalEHP","TotalNumberOfHits","ConfiguredNotHitChance","PhysicalMaximumHitTaken","Life","Mana","EnergyShield","Armour","Evasion"])+source("def")
+}
+function crit(){
+ return kpis([["Tỉ lệ hiệu dụng",pct(O.CritChance),"Sau điều kiện"],["Hệ số crit",mul(O.CritMultiplier),"Tổng sát thương"],["Thưởng crit",O.CritMultiplier>=1?pct((O.CritMultiplier-1)*100):"—","Phần vượt hit thường"],["Tác động TB",mul(O.CritEffect),"Crit Effect"]])+
+ math("Tỉ lệ cơ bản ≈ (crit gốc + điểm % cộng thẳng) × (1 + tăng ròng) × tích hệ số more/less. PoB còn xét trần, mục tiêu, kiểm tra chính xác và cơ chế gieo lại.")+
+ '<p>Hệ số crit thông thường = 1 + thưởng cơ bản × hệ số increased/reduced × more/less. Ví dụ ×2,3 tương ứng thêm 130% so với một hit thường.</p>'+
+ R.passes.map(a=>card(esc(a.name)+" · "+esc(a.origin),stat("Crit gốc của nguồn",pct(a.baseCrit))+stat("Trước hiệu chỉnh",pct(a.crit.PreEffectiveCritChance))+stat("Tỉ lệ cuối",pct(a.crit.CritChance))+stat("Hệ số cuối",mul(a.crit.CritMultiplier))+raws(["CritChance","CritMultiplier","CritEffect"],a.lines))).join("")+
+ math("Trung bình trong trường hợp đơn giản = 1 + P(crit) × (hệ số crit − 1)"+(num(O.CritChance)&&O.CritMultiplier>=1?" ≈ "+mul(1+O.CritChance/100*(O.CritMultiplier-1)):"")+". Dùng Crit Effect của PoB khi có cơ chế đặc biệt.")+source("crit")
+}
+const areaKeys={BurningGroundDPS:"Mặt đất cháy",CausticGroundDPS:"Mặt đất độc",TotalDot:"DoT nội tại của skill"}
+function ailment(){
+ let options=Object.keys(areaKeys).filter(k=>O[k]>0)
+ return kpis([["DoT tổng",f(O.TotalDotDPS),"Mỗi giây"],["Đốt cháy",f(O.TotalIgniteDPS??O.IgniteDPS),"DPS Ignite"],["Đóng băng",pct(O.FreezeBuildupAvg),"Tích lũy trung bình"],["Sốc hiện tại",pct(O.CurrentShock),"Trên mục tiêu"]])+
+ '<p>DoT là sát thương theo thời gian. Chỉ số có dấu “—” chưa được PoB trả về. Số 0 là kết quả có giá trị trong cấu hình hiện tại.</p>'+
+ table(["Nguồn","DPS PoB","Thời lượng (s)","Thông tin"],[
+ ["Đốt cháy",f(O.TotalIgniteDPS??O.IgniteDPS),f(O.IgniteDuration),"Xác suất mỗi hit "+pct(O.IgniteChancePerHit??O.IgniteChance)],
+ ["Độc",f(O.TotalPoisonDPS??O.PoisonDPS),f(O.PoisonDuration),"DPS mỗi lớp "+f(O.PoisonDPS)],
+ ["Chảy máu",f(O.TotalBleedDPS??O.BleedDPS),f(O.BleedDuration),"Xác suất hit "+pct(O.BleedChanceOnHit)],
+ ...Object.entries({...areaKeys,CorruptingBloodDPS:"Máu tha hóa",DecayDPS:"Suy tàn"}).map(([k,v])=>[v,f(O[k]),"—",k])])+
+ grid(card("Ignite · Đốt cháy",stat("Cơ hội trên hit thường",pct(O.IgniteChanceOnHit))+stat("Cơ hội trên crit",pct(O.IgniteChanceOnCrit))+stat("Hệ số cường độ",mul(O.IgniteMagnitudeEffect))+stat("Tiềm năng cộng dồn",f(O.IgniteStackPotential,4))+'<p>PoB tách nguồn hit thường và crit. Sát thương gốc mỗi giây × hệ số cường độ × số lớp trung bình × hệ số mục tiêu cho ra DPS kỳ vọng. Xem IgniteDPS bên dưới để đối chiếu từng bước. DPS hiển thị có thể đã tính xác suất. Tránh nhân thêm lần nữa.</p>'),card("Freeze · Đóng băng",stat("Ngưỡng tích lũy của địch",f(R.poise))+stat("Hệ số thời lượng",mul(O.FreezeDurationMod))+'<p>Đóng băng giúp khống chế. Tích lũy khác với tỉ lệ đóng băng. '+(O.FreezeBuildupAvg>0?'Nếu mọi hit giống nhau và bỏ qua suy giảm, cần khoảng '+Math.ceil(100/O.FreezeBuildupAvg)+' hit để đạt 100%.':'Kiểm tra hit lạnh, cơ chế chuyển đổi và ngưỡng của boss.')+'</p>'),card("Shock · Sốc",stat("Ngưỡng trạng thái địch",f(O.EnemyAilmentThreshold))+stat("Cơ hội trên hit thường",pct(O.ShockChanceOnHit))+stat("Cơ hội trên crit",pct(O.ShockChanceOnCrit))+stat("Hệ số hiệu ứng",mul(O.ShockEffectMod))+'<p>PoB xét sát thương đủ điều kiện sau giảm trừ so với ngưỡng địch. Sốc tăng sát thương mục tiêu nhận. Cơ hội gây sốc và cường độ là hai chỉ số riêng. Không cộng Shock thành một dòng DPS nếu PoB đã áp vào mục tiêu.</p>'))+
+ areaInfo()+card("AoE · Thời gian đứng trong vùng",'<p>Giả sử sát thương đều và chỉ tác dụng khi địch còn trong vùng. Không dùng cho Ignite tiếp tục cháy khi rời vùng, hoặc đạn nổ tức thời.</p>'+
+ (options.length?'<select aria-label="Nguồn vùng" id="pool">'+options.map(k=>'<option value="'+k+'">'+areaKeys[k]+'</option>').join("")+'</select>':'<p class="gold">PoB chưa tách được DPS vùng cho skill này. Nhập DPS riêng của vùng nếu bạn biết.</p><input aria-label="DPS vùng" id="pool" type="number" min="0" placeholder="DPS vùng">')+
+ '<div class="row"><label>Thời gian giao tranh (giây) <input id="seconds" type="number" value="10" min="0" max="3600"></label><b id="stay"></b></div><input type="range" aria-label="Thời gian trong vùng" id="uptime" value="65" max="100"><div id="estimate"></div><small>Ước lượng tuyến tính. Chỉ chọn DoT nội tại nếu đã xác nhận kỹ năng tạo vùng. Tổng này không được cộng lại vào Combined DPS.</small>')+
+ raws(["IgniteDPS","IgniteChance","IgniteDuration","ShockChance","ShockEffectMod","FreezeBuildup","TotalDot","FireDot","LightningDot","PhysicalDot","ColdDot","ChaosDot","BleedDPS","PoisonDPS"])+ailmentBase()+source("ail")
+}
+function simulate(){
+ const frac=+$("uptime").value/100,sec=Math.max(0,Math.min(3600,+$("seconds").value)),val=$("pool").value,n=$("pool").tagName==="SELECT"?O[val]:Math.max(0,+val)
+ $("stay").textContent="Trong vùng "+pct(frac*100)
+ $("estimate").innerHTML=math(val?f(n)+" DPS × "+f(sec)+" giây × "+pct(frac*100)+" = <b>"+f(n*sec*frac)+" sát thương</b> · "+f(n*frac)+" DPS trung bình":"Nhập DPS để bắt đầu.")
+}
+function combo(){
+ let steps=[],side=R.active.filter(a=>!a.main),used=new Set()
+ function suggest(test,why){
+  let a=side.filter(s=>!used.has(s)&&test(s));if(!a.length)return
+  a.forEach(s=>used.add(s));steps.push([a.map(s=>esc(s.name)).join(" / "),why])
+ }
+ suggest(s=>s.tags.some(t=>["Aura","Reservation","Herald","Persistent"].includes(t))||s.flags.aura,"Kiểm tra hiệu ứng duy trì, Spirit và bộ vũ khí trước giao tranh.")
+ suggest(s=>s.tags.some(t=>["Curse","Mark"].includes(t))||s.flags.curse||/Weakness|Vulnerability|Despair|Conductivity|Mark|Hypothermia|Flammability|Exposure/i.test(s.name),"Đặt nguyền rủa hoặc dấu ấn trước khi dồn sát thương. Kiểm tra giới hạn và thời gian hiệu lực.")
+ suggest(s=>s.name==="Flame Wall"&&tag("Projectile"),"Đặt tường lửa giữa bạn và mục tiêu rồi bắn xuyên qua. Chỉ bật điều kiện tương ứng trong PoB nếu đường đạn thực sự đi qua.")
+ suggest(s=>s.tags.includes("Warcry")||s.flags.buff,"Dùng buff trước nhịp đánh chính nếu đáp ứng yêu cầu. Đối chiếu thời gian hồi.")
+ suggest(s=>s.tags.includes("Duration")&&s.tags.includes("Area")&&!s.flags.triggered,"Có thể đặt vùng trước khi dùng chiêu chính. Kiểm tra khả năng di chuyển của mục tiêu và kỹ năng có thực sự tồn tại sau khi dùng.")
+ steps.push([esc(R.name),R.minion?"Duy trì đệ tử và kiểm tra số lượng đang tấn công.":mainTag.flags.triggered?"Kiểm tra nguồn kích hoạt và hồi chiêu. Không mặc định tự thi triển.":"Dùng làm nguồn sát thương chính khi điều kiện đã đủ. Theo dõi mana và thời gian phải né."])
+ if(O.CullMultiplier>1)steps.push(["Kết liễu","Giữ đúng nguồn culling khi mục tiêu còn ít máu. PoB đã đưa lợi ích vào kết quả."])
+ return rosterTable(false)+simulationTable()+card("Trình tự gợi ý quanh "+esc(ROOT.name),steps.map(([s,x],i)=>'<div class="step"><b>'+(i+1)+'</b><div><strong>'+s+'</strong><p>'+x+'</p></div></div>').join("")+'<small>Gợi ý dựa trên tên, thẻ và cấu hình skill. Xác nhận trigger, vũ khí, hồi chiêu và tài nguyên trong game.</small>')+
+ '<h2>Thử tắt riêng từng nhóm</h2><p>So cùng skill chính với và không có từng nhóm đang bật. Số dương cho biết lợi ích khi bật. Nhóm có nhiều kỹ năng hiển thị kết quả riêng của phần đang chọn trong nhóm. Xem từng skill ở bảng đầu trang. Phép thử có thể bỏ sót hiệu ứng thủ công trong Configuration.</p>'+
+ table(["Nhóm gem","Trạng thái","Khi làm skill chính","Tắt nhóm · skill chính","Lợi ích khi bật","Δ EHP khi bật"],R.groups.map(g=>[esc(g.name)+(g.count>1?" · "+g.count+" kỹ năng":"")+'<small>'+g.gems.map(x=>esc(x.name)+" "+f(x.level)+(x.enabled?"":" (tắt)")).join(" · ")+'</small>',g.main?"Chính":g.enabled?"Bật":"Tắt",f(g.main?B[dkey]:g.out?.[dkey]),f(g.without?.[dkey]),diff(ratio(B[dkey],g.without?.[dkey])),diff(ratio(B.TotalEHP,g.without?.TotalEHP))]))+
+ '<h2>Full DPS · '+f(P.FullDPS)+'</h2>'+table(["Nguồn PoB","Kỹ năng","DPS","Số lượng","Kích hoạt"],R.full.map(x=>[esc(x.name),esc(x.source||"—"),f(x.dps),f(x.count),esc(x.trigger||"—")]))+
+ '<p>Trong Skills, đánh dấu Include in Full DPS cho các nguồn thật sự cùng hoạt động. Với hai phép tự thi triển luân phiên, phải trừ thời gian dùng phép phụ. Các DoT có thể chỉ lấy nguồn mạnh nhất.</p>'+
+ detail("Thẻ hoạt động",R.active.map(x=>stat(esc(x.name),esc(x.tags.join(" · ")))).join(""))
+}
+function attribution(){
+ let gear=R.items.filter(it=>it.without)
+ if(!gear.length)return ""
+ return '<h2>Ảnh hưởng của từng món đang mặc</h2><p>Thử bỏ riêng từng món ngoài bộ vũ khí. Số dương là phần tăng khi mặc lại. Các hiệu ứng phụ thuộc lẫn nhau nên không cộng các dòng với nhau.</p>'+table(["Trang bị","Δ "+dlabel,"Δ EHP","Δ HP","Δ ES","Δ giáp","Δ né"],gear.map(it=>[esc(it.name)+'<small>'+esc(it.slot)+'</small>',diff(ratio(B[dkey],it.without[dkey])),diff(ratio(B.TotalEHP,it.without.TotalEHP)),...["Life","EnergyShield","Armour","Evasion"].map(k=>diff(delta(B[k],it.without[k]),""))]))
+}
+function items(){
+ if(!R.candidate)return tip("Trong PoB2, sao chép toàn bộ item tiếng Anh rồi nhấn F9. Hoặc chọn item ở khung xem trước trong Items và nhấn F10.")+R.notes.map(x=>tip(esc(x))).join("")+'<p>PoB thử thay từng ô hợp lệ của bộ vũ khí đang dùng. Không tự trang bị hoặc lưu build.</p>'+attribution()
+ const keys=[dkey,"FullDPS","TotalDPS","TotalDotDPS","AverageHit","CritChance","CritMultiplier","Speed","HitChance","TotalEHP","Life","Mana","ManaCost","EnergyShield","Armour","Evasion","BlockChance","EffectiveMovementSpeedMod",...Object.keys(types).map(t=>t+"MaximumHitTaken"),"FireResist","ColdResist","LightningResist","ChaosResist","Str","Dex","Int"]
+ return itemCard(R.candidate)+warning()+'<p>So với trang bị ở từng ô. Nếu dùng vũ khí hai tay, kiểm tra tay phụ và skill được cấp bởi món cũ. So lại yêu cầu cấp, thuộc tính, socket và buff.</p>'+
+ R.swaps.map(x=>{
+  let a=x.out,dd=ratio(a[dkey],B[dkey]),de=ratio(a.TotalEHP,B.TotalEHP)
+  let losses=keys.filter(k=>(k.endsWith("Resist")||k.endsWith("MaximumHitTaken")||["Str","Int","Dex"].includes(k))&&a[k]<B[k])
+  let verdict=dd===null||de===null?"Chưa đủ dữ liệu":dd===0&&de===0?"Hai chỉ số chính giữ nguyên":dd>=0&&de>=0?"Tăng trên ít nhất một tiêu chí, tiêu chí còn lại không giảm":dd<=0&&de<=0?"Không có lợi về hai chỉ số chính":"Có đánh đổi giữa sát thương và EHP"
+  return card(esc(x.slot)+" · Thay "+esc(x.old),'<div class="row"><strong>'+verdict+'</strong><span>'+dlabel+' '+diff(dd)+' &nbsp; EHP '+diff(de)+'</span></div>'+(losses.length?tip("Giảm "+losses.map(k=>names[k]||k).join(", ")):"")+table(["Chỉ số","Đang dùng","Thử thay","Chênh lệch","Tương đối"],keys.filter(k=>k===dkey||k==="TotalEHP"||a[k]!==B[k]||k==="FullDPS"&&B[k]>0).map(k=>[names[k]||k,f(B[k]),f(a[k]),k==="ManaCost"?f(delta(a[k],B[k])):diff(delta(a[k],B[k]),""),k==="ManaCost"?pct(ratio(a[k],B[k])):diff(ratio(a[k],B[k]))])))
+ }).join("")+'<small>Δ tuyệt đối của tỉ lệ là điểm phần trăm. Cột tương đối dùng giá trị ban đầu làm mẫu số. Dấu — nếu không tính được.</small>'+attribution()
+}
+function upgrade(){
+ return '<p>Các phép thử nâng cấp dùng sát thương của kỹ năng chính trong PoB và EHP của nhân vật.</p><div class="row"><label>Ưu tiên <select id="goal"><option value="balanced">Cân bằng</option><option value="hit">'+dlabel+'</option><option value="def">EHP</option><option value="dot">DoT</option><option value="max">Chịu hit yếu nhất</option><option value="speed">Tốc độ chạy</option></select></label><label>Khoảng cách <select id="cost"><option value="3">Tối đa 3 điểm</option><option value="2">Tối đa 2 điểm</option><option value="1">Liền kề</option></select></label></div>'+
+ '<div id="rank"></div>'+detail("Cách xếp hạng và giới hạn",'<p>Cân bằng = trung bình % thay đổi '+dlabel+' và EHP. Các tiêu chí khác dùng % tăng của chính chỉ số đó. Chia điểm xếp hạng cho chi phí cả đường đi. Chỉ hiện kết quả có lợi và có mẫu số dương. Cột ngưỡng đo loại hit yếu nhất của build gốc.</p><p>Thử tối đa 180 đường thường trong 3 điểm, bỏ nhánh Ascendancy và nhánh riêng bộ vũ khí. Chưa kiểm tra điểm còn dư hoặc điều kiện đặc biệt của mọi node. Mod thử trên bản sao Ring 1, so với cùng bản sao trước khi thêm mod. Đây là phép đo độ nhạy, không xác nhận mod rơi được trên nhẫn, tier, giá hay chỗ trống. Tìm tên tiếng Anh trên Trade rồi dùng F9 để xác nhận item thật.</p>')
+}
+function rank(){
+ let goal=$("goal").value,max=+$("cost").value
+ function calc(rows,base,isNode){
+  let key={hit:dkey,def:"TotalEHP",dot:"TotalDotDPS",max:low+"MaximumHitTaken",speed:"EffectiveMovementSpeedMod"}[goal]
+  const scored=rows.filter(x=>!isNode||x.cost<=max).map(x=>{
+   const d=ratio(x.out[dkey],base?.[dkey]),e=ratio(x.out.TotalEHP,base?.TotalEHP)
+   let score=key?ratio(x.out[key],base?.[key]):num(d)&&num(e)?(d+e)/2:null
+   return {x,d,e,val:score/(x.cost||1)}
+  }).filter(t=>t.val>.00001).sort((a,b)=>b.val-a.val)
+  return table([isNode?"Node và đường đi":"Mod để tìm",isNode?"% / điểm":"% ưu tiên","Δ "+dlabel,"Δ EHP","Δ ngưỡng "+(types[low]||"")],scored.map(({x,d,e,val})=>[esc(x.name)+(isNode?' #'+x.id+'<small>'+x.cost+' điểm · '+esc(x.path.join(" → "))+'</small><small>'+x.mods.map(esc).join(" · ")+'</small>':'<small>'+vi(x.name)+'</small>'),diff(val),diff(d),diff(e),diff(ratio(x.out[low+"MaximumHitTaken"],base?.[low+"MaximumHitTaken"]))]))
+ }
+ $("rank").innerHTML='<h2>Node gần đường hiện tại</h2><p>Đã thử '+R.nodes.length+' / '+f(R.available)+' đường. Mức tăng tính cho cả đường, gồm điểm trung gian. Tìm tên node trong Tree và đối chiếu đường đi.</p>'+calc(R.nodes,B,true)+'<h2>Mod phù hợp build</h2><p>Thử độc lập '+R.probes.length+' mẫu trên bản sao nhẫn. Giá trị chỉ dùng để so độ nhạy. Kiểm tra loại item thực sự có mod này trước khi tìm mua.</p>'+calc(R.probes,R.probeBase,false)
+}
+const dict={
+"maximum energy shield":"khiên năng lượng tối đa","maximum life":"máu tối đa","maximum mana":"mana tối đa","energy shield":"khiên năng lượng","critical hit chance":"tỉ lệ chí mạng","critical strike chance":"tỉ lệ chí mạng","critical damage bonus":"thưởng sát thương chí mạng","critical strike multiplier":"hệ số chí mạng","critical hits":"đòn chí mạng","global":"toàn cục","evasion rating":"điểm né tránh","armour":"giáp","block chance":"tỉ lệ chặn","chance to block":"tỉ lệ chặn","accuracy rating":"độ chính xác","strength":"sức mạnh","intelligence":"trí tuệ","dexterity":"khéo léo","all attributes":"tất cả thuộc tính","attributes":"thuộc tính","movement speed":"tốc độ di chuyển","attack speed":"tốc độ đánh","cast speed":"tốc độ thi triển","skill speed":"tốc độ kỹ năng","projectile speed":"tốc độ đạn","attack and cast speed":"tốc độ đánh và thi triển","all elemental resistances":"tất cả kháng nguyên tố","all maximum elemental resistances":"trần kháng của mọi nguyên tố","all resistances":"mọi kháng","resistances":"kháng","resistance":"kháng","elemental":"nguyên tố","elemental damage with attacks":"sát thương nguyên tố với đòn tấn công","damage over time multiplier":"hệ số sát thương theo thời gian","damage over time":"sát thương theo thời gian","spell damage":"sát thương phép","projectile damage":"sát thương đạn","attack damage":"sát thương tấn công","area damage":"sát thương vùng","area of effect":"phạm vi ảnh hưởng","rarity of items found":"độ hiếm vật phẩm tìm thấy","quantity of items found":"số lượng vật phẩm tìm thấy","life regeneration rate":"tốc độ hồi máu","mana regeneration rate":"tốc độ hồi mana","mana cost":"chi phí mana","life":"máu","mana":"mana","spirit":"tinh thần","level of all":"cấp của tất cả","level of":"cấp của","spell skills":"kỹ năng phép","melee skills":"kỹ năng cận chiến","projectile skills":"kỹ năng đạn","minion skills":"kỹ năng đệ tử","skills":"kỹ năng","to attacks":"cho đòn tấn công","to spells":"cho phép thuật","with attacks":"với đòn tấn công","with spells":"với phép thuật","to melee attacks":"cho đòn cận chiến","on kill":"khi hạ địch","on hit":"khi đánh trúng","when hit":"khi bị đánh trúng","per second":"mỗi giây","per level":"mỗi cấp","recently":"gần đây","nearby enemies":"kẻ địch ở gần","enemies":"kẻ địch","damage taken":"sát thương nhận vào","damage":"sát thương","magnitude of damaging ailments":"cường độ trạng thái gây sát thương","magnitude of elemental ailments":"cường độ trạng thái nguyên tố","chance to ignite":"cơ hội đốt cháy","chance to shock":"cơ hội gây sốc","chance to poison":"cơ hội gây độc","chance to bleed":"cơ hội gây chảy máu","freeze buildup":"tích lũy đóng băng","stun threshold":"ngưỡng choáng","ailment threshold":"ngưỡng trạng thái","light radius":"bán kính chiếu sáng","minions deal":"đệ tử gây","minions have":"đệ tử có","minions":"đệ tử","regenerate":"hồi","recover":"hồi lại","gain":"nhận","leech":"hút","as extra":"thành phần cộng thêm","converted to":"chuyển thành","from hits":"từ đòn trúng","attacks":"đòn tấn công","spells":"phép thuật","increased":"tăng (cộng dồn)","reduced":"giảm (cộng dồn)","more":"tăng (nhân)","less":"giảm (nhân)","adds":"thêm","additional":"bổ sung","to":"vào","with":"với","and":"và","while":"khi","if":"nếu","against":"lên","of":"của","maximum":"tối đa","all":"tất cả","fire":"lửa","cold":"lạnh","lightning":"sét","chaos":"hỗn mang","physical":"vật lý","ignited":"đang cháy","frozen":"đóng băng","shocked":"bị sốc","bleeding":"chảy máu","poison":"độc","ignite":"đốt cháy","shock":"sốc","corrupted":"đã tha hóa","implicit":"ẩn","crafted":"chế tác","rune":"rune","fractured":"cố định","seconds":"giây"
+}
+for(const [k,v] of Object.entries({...types,Elemental:"nguyên tố"})){
+ const t=k.toLowerCase(),n=v.toLowerCase()
+ for(const [a,b] of Object.entries({" damage":"sát thương "," resistance":"kháng "," skills":"kỹ năng "," damage over time":"sát thương theo thời gian hệ "}))dict[t+a]=b+n
+ dict["maximum "+t+" resistance"]="trần kháng "+n
+}
+const tokenRE=new RegExp("\\b(?:"+Object.keys(dict).sort((a,b)=>b.length-a.length).join("|")+"|[a-z]+)\\b","gi")
+function vi(line){
+ let missing=false,any=false
+ const result=line.replace(/^([+-][\d.]+%?) to /i,"$1 ").replace(/(\d) to (\d)/gi,"$1–$2").replace(/^([+-]?[\d.]+%) (increased|more|less|reduced) (.*)$/i,"$2 $1 $3").replace(tokenRE,x=>{
+  let k=x.toLowerCase()
+  if(Object.hasOwn(dict,k)){any=true;return dict[k]}
+  missing=true;return x
+ })
+ return !any?'<span class="gold">Chưa có bản dịch</span>':esc(result)+(missing?' <small class="gold">· dịch một phần</small>':'')
+}
+function itemCard(x){
+ return card(badge(x.slot)+' &nbsp; '+esc(x.name),(x.unknown?tip(x.unknown+" dòng PoB chưa hiểu đầy đủ. Kết quả so sánh có thể thiếu hiệu ứng."):"")+table(["Mod gốc","Tiếng Việt"],x.mods.map(m=>[esc(m.line)+(m.bad?' <b class="gold">⚠</b>':""),'<span class="wrap">'+vi(m.line)+'</span>'])))
+}
+function translate(){return card("Dịch nhanh từng dòng",'<p>Nhập mod tiếng Anh. Từ điển ngoại tuyến giữ nguyên số, tên lạ và phần chưa dịch. Dòng dịch một phần cần đối chiếu lại điều kiện với bản gốc.</p><textarea aria-label="Mod tiếng Anh" id="raw" maxlength="16000" placeholder="Adds 12 to 24 Fire Damage to Attacks"></textarea><div id="translated"></div>')+(R.candidate?itemCard(R.candidate):"")+R.items.map(itemCard).join("")}
+function translateRaw(){let lines=$("raw").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,160);$("translated").innerHTML=lines.length?table(["Tiếng Anh","Tiếng Việt"],lines.map(l=>[esc(l),'<span class="wrap">'+vi(l)+'</span>'])):""}
+go(R.requested&&!R.demo?6:0)
+</script></body></html>
