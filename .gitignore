@@ -1,0 +1,9 @@
+/dist/
+*.user
+*.log
+*.bak
+__pycache__/
+.vs/
+.DS_Store
+Thumbs.db
+ManMan-PoB2.html
