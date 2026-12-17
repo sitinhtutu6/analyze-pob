@@ -1,0 +1,32 @@
+name: Publish ManMan
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: manman-publish
+  cancel-in-progress: false
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and test on Windows
+        shell: pwsh
+        run: python build.py
+      - name: Publish verified build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v" + (Get-Content VERSION -Raw).Trim()
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) { throw 'Tag and VERSION differ' }
+          $sha = (Get-FileHash dist/ManMan-PoB2.exe).Hash.ToLowerInvariant()
+          if ((Get-Content dist/SHA256SUMS.txt -Raw).Trim() -ne "$sha  ManMan-PoB2.exe") { throw 'Checksum mismatch' }
+          gh release create $tag dist/ManMan-PoB2.exe dist/SHA256SUMS.txt --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "ManMan PoB2 $tag" --notes-file RELEASE.md
+          if ($LASTEXITCODE -ne 0) { throw 'Release failed. Use a new VERSION for each release.' }
