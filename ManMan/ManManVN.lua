@@ -40,7 +40,7 @@ local function start(self, key)
 		local report = engine.snapshot(build, raw, target, function(msg)
 			job.label = msg
 			coroutine.yield()
-		end)
+		end,key=="F6")
 		local path = (app.userPath or (GetScriptPath().."/")) .. "ManMan-PoB2.html"
 		engine.write(report, path, "ManManVN/report.html")
 		toast("Da tao ManMan-PoB2.html trong thu muc du lieu PoB.")
@@ -131,7 +131,7 @@ local function menu(self)
 	action("F9","copy",0,"F9  So item copy")
 	action("F10","view",1,"F10  Xem truoc")
 	action("close","close",0,"Dong")
-	local popup=app:OpenPopup(width,narrow and 344 or 264,"ManMan VN 1.2.0    /    PoB2",controls,"F8",nil,"close")
+	local popup=app:OpenPopup(width,narrow and 344 or 264,"ManMan VN 2.0.0    /    PoB2",controls,"F8",nil,"close")
 	popup.manman=true
 end
 function host:OnKeyDown(key, ...)
@@ -141,7 +141,7 @@ function host:OnKeyDown(key, ...)
 		return
 	end
 	if job and key == "ESCAPE" then job = nil toast("Da huy.") return end
-	if not self.promptMsg and (key == "F8" or key == "F9" or key == "F10") then
+	if not self.promptMsg and (key == "F6" or key == "F8" or key == "F9" or key == "F10") then
 		if not job then
 			local app=self.main
 			if app and app.popups and app.popups[1] and app.popups[1].manman then app:ClosePopup() end
@@ -155,7 +155,7 @@ end
 local function tick(self)
 	if not hinted and self.main and self.main.mode == "BUILD" then
 		hinted = true
-		toast("F7  Menu    /    F8  Phan tich    /    F9  So item    /    F10  Xem truoc")
+		toast("F6  Chuyen sau    /    F7  Menu    /    F8  Phan tich    /    F9  So item    /    F10  Xem truoc")
 	end
 	if job then
 		if self.main.mode ~= "BUILD" or self.main.modes.BUILD ~= job.build or not job.build.calcsTab or job.build.calcsTab.mainEnv ~= job.env or job.build.buildFlag then

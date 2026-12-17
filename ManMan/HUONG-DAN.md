@@ -1,16 +1,42 @@
-# ManMan VN 1.2.0 cho Path of Building 2 Community
+# ManMan VN 2.0.0 cho Path of Building 2 Community
 
 Công cụ bổ trợ độc lập cho Windows, dùng bộ tính, dữ liệu gem và cây của PoB2 trên máy. Không cần API key, Python hoặc cài thêm Lua. Các tệp Lua, HTML và CMD trong gói là mã nguồn có thể chỉnh sửa.
 
-## Dùng launcher 1.2.0
+## ManMan PoB2 2.0.0
+
+**F8** dùng hằng ngày. **F6** chạy phân tích sâu có thể mất nhiều thời gian. Nhấn Esc để hủy. Hãy giữ nguyên build khi chờ. F7 vẫn mở menu nhanh cũ.
+
+| Mục | Cách đọc |
+| --- | --- |
+| Build Doctor | Chọn một trong 9 mục tiêu. Kiểm tra mana, kháng, thuộc tính, Spirit, support và ngưỡng chịu đòn. Các mốc ban đầu lấy theo chính build, hãy nhập mốc bạn muốn đạt. |
+| Đóng góp & mục tiêu | F6 thử từng nguồn trên kỹ năng chính. So quái thường, Boss và Pinnacle bằng cách đổi enemyIsBoss trên bản sao. Cấu hình nhập tay có thể ghi đè mặc định. |
+| Mô phỏng combo | Chọn kỹ năng, thêm hoặc xóa bước, nhập số giây thi triển, tỉ lệ tiếp xúc, thời gian nghỉ, hồi mana và máu địch. Tùy chọn Ignite giữ nguồn mạnh nhất theo thời lượng PoB. |
+| Kế hoạch & Trade | F6 thử tối đa 360 đường trong 10 điểm và ghép kế hoạch 5/10/20 điểm. Tính lại mỗi lần ghép để tránh cộng trùng điểm. Chọn mod để sao chép và tìm thủ công trên Trade. |
+| So trang bị | F9 đọc clipboard, F10 đọc item xem trước. Xem từng kỹ năng trong bộ vũ khí liên quan và cảnh báo thay đổi kháng, thuộc tính, Spirit. |
+| Lịch sử & xuất file | Lưu tối đa 30 mốc cục bộ, nhập/xuất JSON, tải bản HTML đầy đủ hoặc hướng dẫn TXT. Nếu trình duyệt chặn lưu hoặc đường dẫn file thay đổi, dùng JSON để chuyển mốc. HTML và JSON có thể chứa dữ liệu riêng của build. |
+
+### Thử nhiều món
+
+Sao chép nguyên nội dung ManMan/Example/Two-Rings.txt rồi nhấn F9 trong PoB2. Mỗi món bắt đầu bằng Rarity và ngăn cách bởi một dòng chỉ có ba dấu bằng. Tối đa 10 món trong 64 KiB. Để thử đồng thời, thêm một dòng tên ô như @Ring 1 ngay trước Rarity của từng món. Dùng tên ô đúng như PoB, mỗi ô một lần. Chế độ cả bộ không hỗ trợ ô jewel, ô phụ thuộc và bộ vũ khí không hoạt động. Xác nhận lại giới hạn đồ unique, hai tay và kỹ năng cấp từ trang bị.
+
+### Giới hạn của phép tính
+
+- Nguồn, mục tiêu, trang bị, gem và passive dùng bộ tính PoB2. Khi tháo một node giữa đường, phép thử chỉ đo tác động chỉ số. Không tự hoàn điểm hoặc sửa cây. Chưa tối ưu đường riêng từng bộ vũ khí hoặc Ascendancy.
+- Kế hoạch gộp tối đa 50 đường đứng đầu mỗi mục tiêu. Không đảm bảo tối ưu toàn cây. Support được lọc theo tương thích với Main Skill rồi thử thay support đang bật đầu tiên hoặc thêm một nếu nhóm chưa có support. Phải kiểm tra socket, giới hạn gem, chi phí và điều kiện sử dụng thực tế. Các nhóm kỹ năng do vật phẩm cấp có thể thiếu phép thử gem.
+- So từng ô trang bị cho tất cả kỹ năng liên quan. Đánh giá cả bộ, xếp hạng node, gem, mod và so mục tiêu dựa trên Main Skill và phòng thủ nhân vật.
+- Mô phỏng theo bước 0,1 giây, dùng DPS đã tính theo cấu hình hiện tại. Nhập thời gian nghỉ cho cooldown và nạp đạn. Chưa tự dựng chuỗi trigger, thời gian boss di chuyển, nhiều đạn chồng trúng, các DoT khác kéo dài sau bước, các trạng thái thay đổi theo từng hit hoặc đánh đồng thời bằng đệ tử. Không cộng thêm Shock, Freeze hoặc AoE như nguồn DPS.
+- Thời gian cạn mana dùng hồi tự nhiên. Kiểm tra chuỗi hit phòng thủ dựa trên tỉ lệ tuyến tính đối với Maximum Hit Taken. Không thay thế mô phỏng từng đòn với giáp, né, block, sát thương hỗn hợp và hồi phục.
+- Phiên bản PoB2 khác có thể thay đổi giao diện Lua. Nếu thiếu số liệu, xem cảnh báo rồi đối chiếu tab Calcs. Báo cáo xử lý ở máy người dùng, không yêu cầu VPS.
+
+## Dùng launcher 2.0.0
 
 Cách đơn giản nhất là tải ManMan-PoB2.exe theo [hướng dẫn chính](../README.md). Đóng PoB2 trước khi đổi phiên bản, mở EXE mới và nhấn Cài và mở PoB2. Bản EXE có sẵn các tệp cần thiết và hỗ trợ cài lại trên bản 1.0.x hoặc 1.1.0 có dấu cài đặt. Các bước CMD bên dưới dành cho người muốn chạy trực tiếp từ mã nguồn.
 
 ## Cập nhật bản Lua chạy bằng CMD
 
-Đóng PoB2, giải nén toàn bộ bản 1.2.0 rồi kéo EXE PoB2 vào Start-ManMan.cmd của bản mới. Có thể giải nén đè lên thư mục ManMan cũ nếu bạn muốn giữ shortcut. Nếu giải nén riêng, sửa shortcut để trỏ tới CMD mới. Chạy lại CMD cũ có thể chép phiên bản lỗi trở lại.
+Đóng PoB2, giải nén toàn bộ bản 2.0.0 rồi kéo EXE PoB2 vào Start-ManMan.cmd của bản mới. Có thể giải nén đè lên thư mục ManMan cũ nếu bạn muốn giữ shortcut. Nếu giải nén riêng, sửa shortcut để trỏ tới CMD mới. Chạy lại CMD cũ có thể chép phiên bản lỗi trở lại.
 
-Nhấn F7 trong build và kiểm tra tiêu đề có số 1.2.0. Các nút dùng nhãn chữ tiếng Việt dựng sẵn trong năm tệp f7-*.png, không cần cài thêm font. Khi thiếu nhãn, menu có thể hiển thị chữ không dấu dự phòng. Cửa sổ dưới 624 đơn vị chiều rộng xếp nút theo chiều dọc. Tên skill có ký tự ngoài ASCII được giản lược riêng trong bảng F7. Báo cáo HTML giữ nguyên tiếng Việt.
+Nhấn F7 trong build và kiểm tra tiêu đề có số 2.0.0. Các nút dùng nhãn chữ tiếng Việt dựng sẵn trong năm tệp f7-*.png, không cần cài thêm font. Khi thiếu nhãn, menu có thể hiển thị chữ không dấu dự phòng. Cửa sổ dưới 624 đơn vị chiều rộng xếp nút theo chiều dọc. Tên skill có ký tự ngoài ASCII được giản lược riêng trong bảng F7. Báo cáo HTML giữ nguyên tiếng Việt.
 
 ## Bắt đầu
 
@@ -59,7 +85,7 @@ Ring 1 tăng cả hai chỉ số. Ring 2 cho DPS cao hơn nhưng mất kháng l�
 - **DoT, AoE & trạng thái** tách Ignite, Poison, Bleed, vùng cháy, Freeze và Shock theo dữ liệu PoB trả về. “Arena” ở đây được hiểu là sát thương duy trì trong vùng. Thanh thời gian chỉ ước lượng sát thương tuyến tính, không mô phỏng chuyển động boss hoặc cơ chế chồng vùng.
 - **Combo kỹ năng** suy luận trình tự theo tên và thẻ. Thử từng nhóm phụ đang bật trong bộ hiện tại bằng cách tạm dùng bản sao nhóm đã tắt trong lúc gọi bộ tính, rồi phục hồi tham chiếu trước khi trả điều khiển. Chênh lệch cho biết ảnh hưởng lên skill chính. Không tự xác nhận được thao tác, khả năng đánh trúng, thời gian duy trì hoặc các cờ người dùng đặt thủ công.
 - **So trang bị**, thử mod và gợi ý node vẫn đánh giá sát thương theo Main Skill ở PoB và EHP của nhân vật. Chọn lại Main Skill ở PoB trước khi thử nâng cấp cho kỹ năng khác. So trang bị gọi chính bộ tính thay đồ của PoB cho từng slot phù hợp. Dấu gạch ngang biểu thị dữ liệu không có hoặc không thể tính tỉ lệ. Nếu một mod bị PoB bỏ qua hoặc mất nguồn cấp skill, cần kiểm tra lại trong Items.
-- **Gợi ý nâng cấp** thử tối đa 180 đường ở khoảng cách 1–3 điểm trên cây thường, kể cả điểm đi qua. Loại nhánh Ascendancy và nhánh riêng của bộ vũ khí. Kiểm tra điều kiện, điểm còn lại, node chọn thuộc tính và chi phí đổi đường. Điểm cân bằng lấy trung bình phần trăm tăng sát thương chính và EHP, rồi chia số điểm cần dùng. Có thể đổi ưu tiên ở đầu trang.
+- **Gợi ý nâng cấp** ở F8 thử tối đa 180 đường ở khoảng cách 1–3 điểm trên cây thường, kể cả điểm đi qua. Loại nhánh Ascendancy và nhánh riêng của bộ vũ khí. Kiểm tra điều kiện, điểm còn lại, node chọn thuộc tính và chi phí đổi đường. Điểm cân bằng lấy trung bình phần trăm tăng sát thương chính và EHP, rồi chia số điểm cần dùng. Có thể đổi ưu tiên ở đầu trang.
 - **Thử mod** dùng 34 dòng mẫu trên bản sao Ring 1, so với cùng bản sao chưa thêm dòng. Chỉ xếp hạng các mẫu có lợi theo mục tiêu. Đây là phép thử tác động lên build. PoB có thể không hiểu mod mới, hoặc mod đó chỉ xuất hiện trên loại đồ khác. Chọn dòng tiếng Anh để tra Trade rồi xác nhận item cụ thể bằng F9. Không tự tìm giá hoặc mua bán.
 - **Dịch trang bị** dùng từ điển ngoại tuyến. Cụm lạ được giữ nguyên hoặc đánh dấu dịch một phần. Một số tiêu đề từ bảng Calcs giữ nguyên tiếng Anh để đối chiếu. Luôn xem lại diễn giải điều kiện và dòng gốc.
 - Với minion, trang sát thương ưu tiên đầu ra của đệ tử chính khi có, phần phòng thủ thuộc nhân vật. Full DPS phụ thuộc các nhóm đã chọn trong PoB. Không cộng lặp với Combined DPS.

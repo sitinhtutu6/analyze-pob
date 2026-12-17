@@ -27,11 +27,17 @@ else:
     runtime=[os.environ.get('MONO','mono')]
     csc=runtime+[os.environ['MCS']] if 'MCS' in os.environ else ['mcs']
 common=['-langversion:5','-nologo','-codepage:65001','-optimize+','-r:System.Runtime.Serialization.dll','launcher/Core.cs','dist/Info.cs']
-common+=['-resource:'+str((out/p.name if p.suffix!='.png' else p))+','+p.name for p in files]
+if os.name=='nt' or os.getenv('NET48_REF'):
+    ref=Path(os.getenv('NET48_REF') or str(Path(os.environ['ProgramFiles(x86)'])/'Reference Assemblies/Microsoft/Framework/.NETFramework/v4.8'))
+    if not ref.is_dir(): raise RuntimeError('Install .NET Framework 4.8 Developer Pack')
+    common=[c for c in common if not c.startswith('-r:')]
+    common+=['-noconfig','-nostdlib+']+['-r:'+str(ref/(a+'.dll')) for a in ['mscorlib','System','System.Core','System.Xml','System.Runtime.Serialization','System.Net.Http','System.Windows.Forms','System.Drawing','System.Configuration']]
+common+=['-resource:' +str((out/p.name if p.suffix!='.png' else p))+','+p.name for p in files]
 subprocess.run(csc+common+['-out:dist/Tests.exe','launcher/Tests.cs'],check=True)
 subprocess.run(runtime+['dist/Tests.exe'],check=True)
 app=out/'ManMan-PoB2.exe'
-subprocess.run(csc+common+['-target:winexe','-platform:anycpu','-win32icon:launcher/logo.ico','-r:System.Net.Http.dll','-r:System.Windows.Forms.dll','-r:System.Drawing.dll','-out:'+str(app),'launcher/App.cs'],check=True)
+if os.name!='nt' and not os.getenv('NET48_REF'): common+=['-r:System.Net.Http.dll','-r:System.Windows.Forms.dll','-r:System.Drawing.dll']
+subprocess.run(csc+common+['-target:winexe','-platform:anycpu','-main:Bootstrap','-win32icon:launcher/logo.ico','-out:'+str(app),'launcher/App.cs','launcher/Bootstrap.cs'],check=True)
 if os.name=='nt':
     subprocess.run([str(app.resolve()),'--ui-test'],check=True,timeout=30)
 (out/'SHA256SUMS.txt').write_text(hashlib.sha256(app.read_bytes()).hexdigest()+'  '+app.name+'\n',encoding='ascii')

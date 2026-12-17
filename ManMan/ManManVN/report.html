@@ -19,8 +19,8 @@ main{margin-left:232px;padding:32px clamp(20px,4vw,68px) 70px;max-width:1640px}.
 .bucket summary small{margin-left:12px;font-weight:400}.bucket td:nth-child(4){min-width:205px;white-space:normal}
 td .wrap{display:block;max-width:34rem}.scroll{scrollbar-color:#405366 #131e2b}
 @media print{.skillLink{display:inline-block!important}}
-</style></head>
-<body><aside><header><svg viewBox="0 0 40 42" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M3 31V7l17 17L37 7v24l-8 5V24l-9 9-9-9v12Z"/><path d="m14 7 6 6 6-6"/></svg><div>MANMAN<small>POB2 • VIỆT NAM</small></div></header><nav id="nav"></nav><footer><kbd>F7</kbd> Menu trong PoB2<br><kbd>F8</kbd> Phân tích build<br><kbd>F9</kbd> So item đã sao chép<br><kbd>F10</kbd> So item đang xem<br><hr>Chạy cục bộ · v1.2.0</footer></aside>
+.diagnosis td{white-space:normal;min-width:100px;overflow-wrap:anywhere}.diagnosis td:nth-child(2){min-width:165px}.diagnosis td:nth-child(3){min-width:235px}.diagnosis td:last-child{min-width:100px;white-space:nowrap}.diagnosis td:first-child{min-width:105px}.diagnosis .skillLink{display:block}nav button[hidden]{display:none}a{color:var(--teal)}.spark{display:flex;height:130px;gap:2px;align-items:end;border-bottom:1px solid var(--line);margin:18px 0}.spark i{flex:1;background:linear-gradient(var(--teal),#32868b);border-radius:3px 3px 0 0}.trade{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.trade span{flex:1}.trade small,td small{display:block}input[type=number]{width:104px}select{max-width:100%}#tradeText{margin:14px 0;width:100%}label{min-width:0}.stack{flex-wrap:wrap}nav button{padding-block:8px}.quickNav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}button.sel{color:var(--teal);border-color:var(--teal)}@media(max-width:850px){nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}nav button{white-space:normal;text-align:left;font-size:13px;padding:6px}nav svg{flex-shrink:0}article{min-width:0}h1{overflow-wrap:anywhere}} </style></head>
+<body><aside><header><svg viewBox="0 0 40 42" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M3 31V7l17 17L37 7v24l-8 5V24l-9 9-9-9v12Z"/><path d="m14 7 6 6 6-6"/></svg><div>MANMAN<small>POB2 • VIỆT NAM</small></div></header><nav id="nav"></nav><footer><kbd>F6</kbd> Phân tích sâu<br><kbd>F7</kbd> Menu trong PoB2<br><kbd>F8</kbd> Phân tích build<br><kbd>F9</kbd> So item đã sao chép<br><kbd>F10</kbd> So item đang xem<br><hr>Chạy cục bộ · v2.0.0</footer></aside>
 <main><div id="top"></div><div id="content"></div><p class="foot mut">Đây là ảnh chụp số liệu tại thời điểm phân tích. Sau khi đổi build, nhấn F8 hoặc F9 trong PoB2 để tạo lại báo cáo.</p></main>
 <script type="application/json" id="data">@@REPORT@@</script>
 <script>
@@ -158,7 +158,12 @@ const tabs=[
 ["Combo kỹ năng","M9 7H5a3 3 0 0 0-3 3v4a3 3 0 0 0 3 3h4M15 7h4a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-4M7 12h10",combo],
 ["So trang bị","M4 6h16l-4-4M20 18H4l4 4M12 3v18",items],
 ["Gợi ý nâng cấp","M3 20V4m0 16h18M6 15l5-5 4 3 6-8m-6 0h6v6",upgrade],
-["Dịch trang bị","M2 5h13M8 2v3M5 8q3 6 8 7M13 5q-2 8-10 12m10 4 4-12 5 12m-7-4h5",translate]]
+["Dịch trang bị","M2 5h13M8 2v3M5 8q3 6 8 7M13 5q-2 8-10 12m10 4 4-12 5 12m-7-4h5",translate],
+["Build Doctor","M12 4v16M4 12h16",doctor],
+["Mô phỏng combo","M5 3l15 9-15 9Z",combat],
+["Kế hoạch & Trade","M3 20V4m0 16h18M6 15l5-5 4 3 6-8",planUI],
+["Lịch sử & xuất file","M3 5v6h6M4 10a9 9 0 1 1 1 7M12 7v6l4 2",()=>historyUI()+'<div id="guideBody">'+purpose()+combo()+'</div>'],
+["Đóng góp & mục tiêu","M4 20V8m8 12V3m8 17V12",influence]]
 function go(i){
  const isSkill=[1,3,4].includes(i),cur=roster.find(x=>x.i===focus)
  R=isSkill&&cur?Object.assign({},ROOT,cur.d):ROOT
@@ -168,7 +173,10 @@ function go(i){
  $("nav").innerHTML=tabs.map(([t,path],j)=>'<button data-i="'+j+'" class="'+(i===j?'sel':'')+'"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>'+t+'</button>').join("")
  $("top").innerHTML='<div class="bar"><div><span class="eyebrow">'+(R.demo?"BẢN MẪU · ":"")+'POB2 '+esc(R.version)+' &nbsp; / &nbsp; '+tabs[i][0]+'</span><h1>'+esc(heading)+'</h1><small>'+esc(R.build)+' &nbsp; · &nbsp; Cấp '+f(R.level)+' &nbsp; · &nbsp; Bộ vũ khí '+f(R.weapon)+' &nbsp; · &nbsp; '+esc(R.config.enemyIsBoss||"Mục tiêu mặc định")+'</small></div><div><small>'+esc(R.at)+'</small> &nbsp; <button id="print">In / PDF</button></div></div>'
  $("print").onclick=()=>window.print()
- $("content").innerHTML=(i===4?allEffects():"")+(isSkill?pickBar(i):"")+tabs[i][2]()
+ $("content").innerHTML='<div class="quickNav"><button id="simple">'+(simple?'Mở toàn bộ mục':'Chế độ cơ bản')+'</button><button data-nav="9">Chẩn đoán</button><button data-nav="13">Thử từng nguồn</button><button data-nav="11">Nâng cấp</button></div>'+(i===4?allEffects():"")+(isSkill?pickBar(i):"")+tabs[i][2]()
+ $("simple").onclick=()=>{simple=!simple;go(simple?9:i)}
+ if(simple)document.querySelectorAll("nav button").forEach(b=>b.hidden=![0,6,9,10,11,12,i].includes(+b.dataset.i))
+ wire(i)
  if($("pick"))$("pick").onchange=e=>choose(i,+e.target.value)
  if($("filter")){ $("filter").oninput=filterMods; $("kind").onchange=filterMods;$("origin").onchange=filterMods;filterMods() }
  if($("goal")){ $("goal").onchange=rank;$("cost").onchange=rank;rank() }
@@ -331,19 +339,19 @@ function attribution(){
  return '<h2>Ảnh hưởng của từng món đang mặc</h2><p>Thử bỏ riêng từng món ngoài bộ vũ khí. Số dương là phần tăng khi mặc lại. Các hiệu ứng phụ thuộc lẫn nhau nên không cộng các dòng với nhau.</p>'+table(["Trang bị","Δ "+dlabel,"Δ EHP","Δ HP","Δ ES","Δ giáp","Δ né"],gear.map(it=>[esc(it.name)+'<small>'+esc(it.slot)+'</small>',diff(ratio(B[dkey],it.without[dkey])),diff(ratio(B.TotalEHP,it.without.TotalEHP)),...["Life","EnergyShield","Armour","Evasion"].map(k=>diff(delta(B[k],it.without[k]),""))]))
 }
 function items(){
- if(!R.candidate)return tip("Trong PoB2, sao chép toàn bộ item tiếng Anh rồi nhấn F9. Hoặc chọn item ở khung xem trước trong Items và nhấn F10.")+R.notes.map(x=>tip(esc(x))).join("")+'<p>PoB thử thay từng ô hợp lệ của bộ vũ khí đang dùng. Không tự trang bị hoặc lưu build.</p>'+attribution()
+ if(!R.candidate)return tip("F9 hỗ trợ tối đa 10 món cách nhau bằng dòng ===. Trong PoB2, sao chép toàn bộ item tiếng Anh rồi nhấn F9. Hoặc chọn item ở khung xem trước trong Items và nhấn F10.")+R.notes.map(x=>tip(esc(x))).join("")+'<p>PoB thử thay từng ô hợp lệ của bộ vũ khí đang dùng. Không tự trang bị hoặc lưu build.</p>'+attribution()
  const keys=[dkey,"FullDPS","TotalDPS","TotalDotDPS","AverageHit","CritChance","CritMultiplier","Speed","HitChance","TotalEHP","Life","Mana","ManaCost","EnergyShield","Armour","Evasion","BlockChance","EffectiveMovementSpeedMod",...Object.keys(types).map(t=>t+"MaximumHitTaken"),"FireResist","ColdResist","LightningResist","ChaosResist","Str","Dex","Int"]
- return itemCard(R.candidate)+warning()+'<p>So với trang bị ở từng ô. Nếu dùng vũ khí hai tay, kiểm tra tay phụ và skill được cấp bởi món cũ. So lại yêu cầu cấp, thuộc tính, socket và buff.</p>'+
+ return (ROOT.candidates||[R.candidate]).map(itemCard).join("")+swapMatrix()+warning()+'<p>So với trang bị ở từng ô. Nếu dùng vũ khí hai tay, kiểm tra tay phụ và skill được cấp bởi món cũ. So lại yêu cầu cấp, thuộc tính, socket và buff.</p>'+
  R.swaps.map(x=>{
   let a=x.out,dd=ratio(a[dkey],B[dkey]),de=ratio(a.TotalEHP,B.TotalEHP)
   let losses=keys.filter(k=>(k.endsWith("Resist")||k.endsWith("MaximumHitTaken")||["Str","Int","Dex"].includes(k))&&a[k]<B[k])
   let verdict=dd===null||de===null?"Chưa đủ dữ liệu":dd===0&&de===0?"Hai chỉ số chính giữ nguyên":dd>=0&&de>=0?"Tăng trên ít nhất một tiêu chí, tiêu chí còn lại không giảm":dd<=0&&de<=0?"Không có lợi về hai chỉ số chính":"Có đánh đổi giữa sát thương và EHP"
-  return card(esc(x.slot)+" · Thay "+esc(x.old),'<div class="row"><strong>'+verdict+'</strong><span>'+dlabel+' '+diff(dd)+' &nbsp; EHP '+diff(de)+'</span></div>'+(losses.length?tip("Giảm "+losses.map(k=>names[k]||k).join(", ")):"")+table(["Chỉ số","Đang dùng","Thử thay","Chênh lệch","Tương đối"],keys.filter(k=>k===dkey||k==="TotalEHP"||a[k]!==B[k]||k==="FullDPS"&&B[k]>0).map(k=>[names[k]||k,f(B[k]),f(a[k]),k==="ManaCost"?f(delta(a[k],B[k])):diff(delta(a[k],B[k]),""),k==="ManaCost"?pct(ratio(a[k],B[k])):diff(ratio(a[k],B[k]))])))
+  return card(esc(x.candidate||"")+" → "+esc(x.slot)+" · Thay "+esc(x.old),'<div class="row"><strong>'+verdict+'</strong><span>'+dlabel+' '+diff(dd)+' &nbsp; EHP '+diff(de)+'</span></div>'+(losses.length?tip("Giảm "+losses.map(k=>names[k]||k).join(", ")):"")+table(["Chỉ số","Đang dùng","Thử thay","Chênh lệch","Tương đối"],keys.filter(k=>k===dkey||k==="TotalEHP"||a[k]!==B[k]||k==="FullDPS"&&B[k]>0).map(k=>[names[k]||k,f(B[k]),f(a[k]),k==="ManaCost"?f(delta(a[k],B[k])):diff(delta(a[k],B[k]),""),k==="ManaCost"?pct(ratio(a[k],B[k])):diff(ratio(a[k],B[k]))])))
  }).join("")+'<small>Δ tuyệt đối của tỉ lệ là điểm phần trăm. Cột tương đối dùng giá trị ban đầu làm mẫu số. Dấu — nếu không tính được.</small>'+attribution()
 }
 function upgrade(){
- return '<p>Các phép thử nâng cấp dùng sát thương của kỹ năng chính trong PoB và EHP của nhân vật.</p><div class="row"><label>Ưu tiên <select id="goal"><option value="balanced">Cân bằng</option><option value="hit">'+dlabel+'</option><option value="def">EHP</option><option value="dot">DoT</option><option value="max">Chịu hit yếu nhất</option><option value="speed">Tốc độ chạy</option></select></label><label>Khoảng cách <select id="cost"><option value="3">Tối đa 3 điểm</option><option value="2">Tối đa 2 điểm</option><option value="1">Liền kề</option></select></label></div>'+
- '<div id="rank"></div>'+detail("Cách xếp hạng và giới hạn",'<p>Cân bằng = trung bình % thay đổi '+dlabel+' và EHP. Các tiêu chí khác dùng % tăng của chính chỉ số đó. Chia điểm xếp hạng cho chi phí cả đường đi. Chỉ hiện kết quả có lợi và có mẫu số dương. Cột ngưỡng đo loại hit yếu nhất của build gốc.</p><p>Thử tối đa 180 đường thường trong 3 điểm, bỏ nhánh Ascendancy và nhánh riêng bộ vũ khí. Chưa kiểm tra điểm còn dư hoặc điều kiện đặc biệt của mọi node. Mod thử trên bản sao Ring 1, so với cùng bản sao trước khi thêm mod. Đây là phép đo độ nhạy, không xác nhận mod rơi được trên nhẫn, tier, giá hay chỗ trống. Tìm tên tiếng Anh trên Trade rồi dùng F9 để xác nhận item thật.</p>')
+ return '<p>Các phép thử nâng cấp dùng sát thương của kỹ năng chính trong PoB và EHP của nhân vật.</p><div class="row"><label>Ưu tiên <select id="goal"><option value="balanced">Cân bằng</option><option value="hit">'+dlabel+'</option><option value="def">EHP</option><option value="dot">DoT</option><option value="max">Chịu hit yếu nhất</option><option value="speed">Tốc độ chạy</option></select></label><label>Khoảng cách <select id="cost">'+(ROOT.deep?'<option value="10">Tối đa 10 điểm</option><option value="5">Tối đa 5 điểm</option>':'')+'<option value="3">Tối đa 3 điểm</option><option value="2">Tối đa 2 điểm</option><option value="1">Liền kề</option></select></label></div>'+
+ '<div id="rank"></div>'+detail("Cách xếp hạng và giới hạn",'<p>Cân bằng = trung bình % thay đổi '+dlabel+' và EHP. Các tiêu chí khác dùng % tăng của chính chỉ số đó. Chia điểm xếp hạng cho chi phí cả đường đi. Chỉ hiện kết quả có lợi và có mẫu số dương. Cột ngưỡng đo loại hit yếu nhất của build gốc.</p><p>F8 thử tối đa 180 đường trong 3 điểm, F6 thử 360 đường trong 10 điểm, bỏ nhánh Ascendancy và nhánh riêng bộ vũ khí. Chưa kiểm tra điểm còn dư hoặc điều kiện đặc biệt của mọi node. Mod thử trên bản sao Ring 1, so với cùng bản sao trước khi thêm mod. Đây là phép đo độ nhạy, không xác nhận mod rơi được trên nhẫn, tier, giá hay chỗ trống. Tìm tên tiếng Anh trên Trade rồi dùng F9 để xác nhận item thật.</p>')
 }
 function rank(){
  let goal=$("goal").value,max=+$("cost").value
@@ -381,5 +389,188 @@ function itemCard(x){
 }
 function translate(){return card("Dịch nhanh từng dòng",'<p>Nhập mod tiếng Anh. Từ điển ngoại tuyến giữ nguyên số, tên lạ và phần chưa dịch. Dòng dịch một phần cần đối chiếu lại điều kiện với bản gốc.</p><textarea aria-label="Mod tiếng Anh" id="raw" maxlength="16000" placeholder="Adds 12 to 24 Fire Damage to Attacks"></textarea><div id="translated"></div>')+(R.candidate?itemCard(R.candidate):"")+R.items.map(itemCard).join("")}
 function translateRaw(){let lines=$("raw").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,160);$("translated").innerHTML=lines.length?table(["Tiếng Anh","Tiếng Việt"],lines.map(l=>[esc(l),'<span class="wrap">'+vi(l)+'</span>'])):""}
-go(R.requested&&!R.demo?6:0)
+const metricNames={CombinedDPS:"DPS kỹ năng",TotalDotDPS:"DoT",FullDPS:"Full DPS",TotalEHP:"EHP",PhysicalMaximumHitTaken:"Hit vật lý tối đa",ManaRegen:"Hồi mana",EffectiveMovementSpeedMod:"Tốc độ chạy",Life:"Máu",EnergyShield:"ES",FireResist:"Kháng lửa",ColdResist:"Kháng lạnh",LightningResist:"Kháng sét",ChaosResist:"Kháng hỗn mang"}
+const goals={balanced:"Cân bằng",boss:"Đánh boss",map:"Dọn quái",speed:"Chạy nhanh",tank:"Chống chịu",dot:"DoT",minion:"Đệ tử",cull:"Kết liễu",start:"Đầu mùa"}
+let mode="balanced",simple=false,limit=5
+const opts=(obj,selected)=>Object.entries(obj).map(([k,v])=>'<option value="'+esc(k)+'" '+(selected==k?'selected':'')+'>'+esc(v)+'</option>').join("")
+const field=(id,v,min,max,step=1)=>'<input type="number" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'">'
+const val=(id)=>{let a=$(id);return Math.min(+a.max,Math.max(+a.min,+a.value||0))}
+const objective=()=>'<label>Mục tiêu <select id="mode">'+opts(goals,mode)+'</select></label>'
+const weights={balanced:[.5,.5,0],boss:[.8,.2,0],map:[.5,.2,.3],speed:[.1,.1,.8],tank:[0,1,0],dot:[.8,.2,0],minion:[.8,.2,0],cull:[.3,.4,.3],start:[.35,.65,0]}
+function benefit(o,b=B){
+ const k=mode==='dot'?'TotalDotDPS':dkey
+ let sum=0
+ for(let [i,key] of [k,'TotalEHP','EffectiveMovementSpeedMod'].entries()){
+  const w=weights[mode][i];if(!w)continue
+  let v=ratio(o?.[key],b?.[key]);if(!num(v))return null
+  sum+=w*v
+ }
+ return sum
+}
+const ordered=(rows,base=B)=>rows.map(x=>({...x,score:benefit(x.out,base)/(x.cost||1),valid:num(benefit(x.out,base))})).filter(x=>x.valid).sort((a,b)=>b.score-a.score)
+function doctor(){
+ let rows=[]
+ const add=(t,a,b,page)=>rows.push([badge(t),a,b,'<button data-nav="'+page+'">Xem</button>'])
+ if(leaks.length)add("Kháng",leaks.map(k=>types[k]+" "+pct(P[k+"Resist"])).join(" · "),"Kiểm tra mốc tối đa và mod kháng trước khi đổi đồ.",2)
+ for(let attr of ["Str","Int","Dex"])if(P[attr]<P["Req"+attr])add("Thuộc tính",attr+" thiếu "+f(P["Req"+attr]-P[attr]),"Kiểm tra yêu cầu của gem và trang bị.",6)
+ if(P.SpiritUnreserved<0)add("Spirit","Thiếu "+f(-P.SpiritUnreserved),"Tắt bớt kỹ năng duy trì hoặc tăng Spirit.",5)
+ for(let x of groupByKind("support"))if(x.out[dkey]===B[dkey]&&x.out.TotalEHP===B.TotalEHP)add("Support",esc(x.name),"Tháo gem không đổi sát thương chính và EHP. Xem lại tiện ích, phạm vi và chi phí trước khi đổi.",11)
+ if(low)add("Chịu đòn",types[low]+" · "+f(P[low+"MaximumHitTaken"]),"Ngưỡng thấp nhất trong cấu hình hiện tại. Thử một hit ở bảng bên dưới.",2)
+ for(let x of roster){
+  let o=x.d.o,drain=o.ManaPerSecondCost-P.ManaRegen
+  if(!x.d.minion&&drain>0)add("Mana",skillBtn(x,1)+"<small>Thiếu "+f(drain)+"/s</small>","Duy trì khoảng "+f(P.ManaUnreserved/drain)+" giây nếu chỉ hồi tự nhiên, dùng liên tục từ đầy mana.",10)
+  if(o.HitChance>0&&o.HitChance<95&&x.sk.tags.includes("Attack"))add("Đánh hụt",skillBtn(x,1)+" · "+pct(o.HitChance),"Thử tăng Accuracy và đối chiếu DPS.",1)
+ }
+ if(!ROOT.groups.some(g=>g.full&&g.enabled))add("Full DPS","Chưa đánh dấu nhóm","Chọn nhóm có thể duy trì cùng lúc ở PoB.",5)
+ for(let [k,v] of Object.entries(ROOT.config))if(v===true&&k.startsWith("enemyIs"))add("Giả định",esc(k),"Kiểm tra nguồn và thời gian duy trì trên boss.",4)
+ if(mode==="minion"&&!ROOT.minion)add("Main Skill","Chưa chọn đệ tử","Chọn kỹ năng triệu hồi trước khi tối ưu.",7)
+ if(mode==="cull"&&!roster.some(x=>x.d.o.CullMultiplier>1||x.d.o.CullingDPS>0))add("Culling","Chưa thấy số liệu kết liễu","Kiểm tra gem và điều kiện kích hoạt.",5)
+ const best=ordered(ROOT.nodes).find(x=>x.score>0),mod=ordered(ROOT.probes,ROOT.probeBase).find(x=>x.score>0)
+ return '<div class="row">'+objective()+'<button data-nav="11">Lập kế hoạch nâng cấp</button></div>'+warning()+card("Việc cần kiểm tra",'<div class="diagnosis">'+table(["Hạng mục","Dấu hiệu","Hành động","Chi tiết"],rows)+'</div>')+
+ grid(card("Node đáng thử",best?esc(best.name)+' #'+best.id+stat("Điểm cần",best.cost)+stat("DPS / EHP",diff(ratio(best.out[dkey],B[dkey]))+" / "+diff(ratio(best.out.TotalEHP,B.TotalEHP))):"Chưa có đường tăng điểm mục tiêu."),card("Mod đáng thử",mod?esc(mod.name)+stat("Tác động có trọng số",diff(mod.score)):"Chưa đủ dữ liệu."))+
+ card("Thử ngưỡng chịu đòn",'<div class="row"><label>Hit mỗi hệ '+field("incoming",Math.round(P[low+"MaximumHitTaken"]||5000),1,1e10)+'</label><label>Số hit '+field("countHit",1,1,100)+'</label></div><div id="stress"></div><p>Tỉ số so với Maximum Hit Taken của PoB theo từng hệ riêng. Chuỗi hit giả định tuyến tính, không né, hồi phục hay thay đổi giảm sát thương theo độ lớn đòn đánh. Đây là phép kiểm tra sơ bộ.</p>')+goalCard()+purpose()
+}
+function stress(){
+ $("stress").innerHTML=Object.entries(types).map(([k,t],i)=>{let n=P[k+'MaximumHitTaken'],q=val('incoming')*Math.floor(val('countHit'))/n*100;return n>0?bar(t,pct(q)+(q>=100?' · chạm hoặc vượt ngưỡng':''),q,q>=100?4:1):''}).join("")
+}
+let rotation=roster.filter(x=>!x.d.minion&&!x.sk.tags.includes("Triggered")&&x.d.o.CombinedDPS>0&&!x.d.average).slice(0,3).map(x=>[x.i,3,100,0])
+if(!rotation.length&&roster.length)rotation.push([roster[0].i,3,100,0])
+let tailDot=false,secondsSim=30,enemyHP=100000,regen=P.ManaRegen||0
+function combat(){
+ const skills=Object.fromEntries(roster.map(x=>[x.i,scopeName(x)]))
+ return card("Vòng kỹ năng lặp lại",'<div class="stack"><label>Thời gian (s) '+field("spanSim",secondsSim,1,180)+'</label><label>Máu địch '+field("enemyHP",enemyHP,1,1e13)+'</label><label>Hồi mana/s '+field("regenSim",regen,0,1e7,.1)+'</label><label><input type="checkbox" id="tailDot" '+(tailDot?'checked':'')+'> Ước tính Ignite còn lại sau khi đổi chiêu</label></div>'+table(["Kỹ năng","Dùng (s)","Trúng vùng (%)","Nghỉ / nạp (s)",""],rotation.map(([idx,d,u,g],i)=>['<select id="act'+i+'">'+opts(skills,idx)+'</select>',field("dur"+i,d,.1,60,.1),field("pct"+i,u,0,100),field("gap"+i,g,0,60,.1),'<button data-remove="'+i+'">Xóa</button>']))+'<button id="addStep">+ Thêm bước</button> <button id="resetStep">Đặt lại</button>')+
+ '<div id="results"></div>'+tip("Ước tính theo bước 0,1 giây. Dùng Combined DPS trong lúc thi triển và tỉ lệ tiếp xúc đã nhập. Mana thiếu làm giảm thời gian hoạt động. Mặc định DoT chỉ tính trong bước tương ứng. Với tùy chọn Ignite, coi lần gây cháy cuối được làm mới khi còn đánh và giữ nguồn Ignite mạnh nhất trong thời lượng PoB. Đây là kịch bản giả định duy trì, không bảo đảm đốt trúng. Thời gian nghỉ do bạn đặt. Mô hình chưa tự suy ra đòn kích hoạt, chồng vùng, cooldown, chuyển vũ khí, các DoT khác giữa các bước hay buff mới. Chỉ số mỗi lần dùng, đệ tử và trigger không được cộng vào vòng tự đánh.")+combo()
+}
+function runSim(){
+ tailDot=$("tailDot").checked;secondsSim=Math.round(val("spanSim"));enemyHP=val("enemyHP");regen=val("regenSim")
+ rotation=rotation.map((_,i)=>[+$("act"+i).value,val("dur"+i),val("pct"+i),val("gap"+i)])
+ let total=0,kill=null,mana=P.ManaUnreserved,starve=0,peak=0,first=0,steps=[],timeline=[],excluded=new Set()
+ for(let [i,d,u,g] of rotation){
+  let x=roster.find(a=>a.i===i);if(!x)continue
+  let o=x.d.o,invalid=x.d.minion||x.d.average||x.sk.tags.includes("Triggered")||!num(o.CombinedDPS)
+  if(invalid)excluded.add(scopeName(x))
+  let rate=invalid?0:o.CombinedDPS*u/100,cost=invalid?0:o.ManaPerSecondCost??(o.ManaCost||0)*(o.Speed||0)
+  for(let j=0;j<Math.round(d*10);j++)steps.push([rate,cost,i])
+  for(let j=0;j<Math.round(g*10);j++)steps.push([0,0,-1])
+  timeline.push([scopeName(x),d,g,rate,cost])
+ }
+ let fire=new Map(),buckets=Array(secondsSim).fill(0)
+ for(let j=0;steps.length&&j<secondsSim*10;j++){
+  let [rate,cost,idx]=steps[j%steps.length],paid=1
+  if(num(mana)){mana=Math.min(P.ManaUnreserved,mana+regen/10);if(cost>0)paid=Math.min(1,mana*10/cost);mana=Math.max(0,mana-cost*paid/10)}
+  starve+=(1-paid)/10
+  let hit=rate*paid/10
+  if(tailDot){
+   let o=roster.find(x=>x.i===idx)?.d.o,active=0
+   if(o?.IgniteDPS>0&&o.IgniteDuration>0&&rate*paid>0&&o.CombinedDPS>0&&o.TotalDotDPS>0){
+    active=Math.min(o.IgniteDPS,o.TotalDotDPS,o.CombinedDPS)*rate*paid/o.CombinedDPS
+    fire.set(idx,{end:j+Math.ceil(o.IgniteDuration*10),dps:active})
+   }
+   let best=0;for(let x of fire.values())if(j<x.end)best=Math.max(best,x.dps)
+   hit+=(best-active)/10
+  }
+  if(!kill&&total+hit>=enemyHP)kill=(j+(enemyHP-total)/hit)/10
+  total+=hit;if(j<30)first+=hit;peak=Math.max(peak,hit*10);buckets[Math.floor(j/10)]+=hit
+ }
+ let max=Math.max(...buckets,1)
+ $("results").innerHTML=kpis([["DPS duy trì",f(total/secondsSim),f(secondsSim)+" giây"],["DPS mở đầu",f(first/Math.min(3,secondsSim)),"Tối đa 3 giây đầu"],["DPS đỉnh",f(peak),"Theo bước 0,1 s"],["Hạ mục tiêu",kill?f(kill)+" s":"Chưa đạt","Tổng "+f(total)]])+
+ card("DPS theo từng giây",'<div class="spark">'+buckets.map((d,i)=>'<i title="'+(i+1)+' s · '+f(d)+' DPS" style="height:'+Math.max(.5,d/max*100)+'%"></i>').join("")+'</div>'+stat("Thiếu mana quy đổi",num(mana)?f(starve)+" s":"Không rõ")+stat("Mana cuối vòng đo",f(mana))+table(["Thứ tự","Dùng","Nghỉ","DPS khi đủ mana","Chi phí/s"],timeline.map(([n,...v])=>[esc(n),...v.map(a=>f(a))])))+(excluded.size?tip("Bỏ khỏi DPS · "+[...excluded].map(esc).join(", ")):"")
+}
+const tests=ROOT.tests||[], groupByKind=k=>tests.filter(x=>x.kind===k)
+const deepNotice=()=>ROOT.deep?"":tip("Nhấn F6 trong PoB2 để chạy thêm phép thử tháo node, jewel, support, mục tiêu và lộ trình nhiều điểm. F8 dành cho phân tích thường.")
+function changes(rows,title,base=B,remove=false){
+ return table([title,dlabel,remove?"Δ khi bỏ":"Δ sát thương","Δ DoT","Δ EHP","Δ mana/lần"],rows.map(x=>[esc(x.name),f(x.out[dkey]),diff(ratio(x.out[dkey],base[dkey])),diff(delta(x.out.TotalDotDPS,base.TotalDotDPS),""),diff(ratio(x.out.TotalEHP,base.TotalEHP)),f(delta(x.out.ManaCost,base.ManaCost))]))
+}
+function influence(){
+ let rows=[...tests.filter(x=>["node","weapon","support","jewel"].includes(x.kind)),...ROOT.items.filter(x=>x.without).map(x=>({kind:"item",name:x.name+" · "+x.slot,out:x.without}))]
+ rows.sort((a,b)=>(a.out[dkey]??Infinity)-(b.out[dkey]??Infinity))
+ return deepNotice()+card("So với cấu hình đang dùng",changes((ROOT.contexts||[]).map(x=>({...x,name:({None:"Quái thường",Boss:"Boss",Pinnacle:"Pinnacle"})[x.name]})),"Mục tiêu")+'<p>Đổi lựa chọn Boss trên bản sao Configuration. Các giá trị nhập tay, số địch, buff và điều kiện khác giữ nguyên. Đối chiếu trong Calcs trước khi dùng để ước lượng thực chiến.</p>')+
+ card("Tắt từng nguồn · "+esc(ROOT.name),changes(rows.map(x=>({...x,name:({node:"Node",item:"Item",weapon:"Vũ khí",jewel:"Jewel",support:"Support"})[x.kind]+" · "+x.name})),"Nguồn bị bỏ",B,true)+'<p>Δ = (sau khi bỏ / đang dùng − 1) × 100%. Số âm cho thấy nguồn có ích với chỉ số đó. Thử riêng từng nguồn, không cộng dồn. Node trung gian chỉ được loại khỏi phép tính, chưa xác nhận cây vẫn nối. Tháo vũ khí có thể thay đổi kỹ năng khả dụng.</p>')+
+ card("Chỉ số trạng thái từ PoB",roster.map(x=>{let rows=Object.entries(x.d.o).filter(([k,v])=>num(v)&&v!==0&&/Ignite|Chill|Shock|Poison|Bleed|Electrocut|Freeze|ArmourBreak|Projectile|Pierce|Chain|Fork|Reload|Cooldown|Leech|Spirit|Stun/.test(k));return detail(esc(scopeName(x)),table(["Trường Calcs","Giá trị gốc"],rows.map(([k,v])=>[esc(k),f(v,4)])))}).join(""))
+}
+function planUI(){
+ let supports=ordered(groupByKind("candidate")).filter(x=>x.score>0),mods=ordered(ROOT.probes,ROOT.probeBase).filter(x=>x.score>0)
+ let tree=(ROOT.plans||[]).filter(x=>x.budget==limit)
+ return deepNotice()+'<div class="row">'+objective()+'<label>Ngân sách passive <select id="budget">'+opts({5:"5 điểm",10:"10 điểm",20:"20 điểm"},limit)+'</select></label></div><p>Trọng số '+weights[mode].map((x,i)=>f(x*100)+'% '+[mode==="dot"?"DoT":dlabel,"EHP","tốc độ chạy"][i]).join(" · ")+'. Chỉ áp dụng cho bảng xếp hạng. Dùng Main Skill của PoB. Dọn quái và Culling dùng trọng số gần đúng, không tự xác nhận cơ chế. Đầu mùa chưa xét giá.</p>'+
+ card("Lộ trình nhiều điểm",tree.map(x=>detail((x.w===0?"Chống chịu":x.w===1?"Sát thương":"Cân bằng")+' · '+x.path.length+' điểm · '+dlabel+' '+diff(ratio(x.out[dkey],B[dkey]))+' · EHP '+diff(ratio(x.out.TotalEHP,B.TotalEHP)),x.path.map((p,i)=>'<p>'+(i+1)+'. '+esc(p)+'</p>').join(""))).join("")+'<p>Ghép dần trong 50 đường có lợi đứng đầu theo từng ưu tiên, bỏ điểm trùng và gọi PoB tính lại sau mỗi lần thêm. Đây là phương án tham khảo trên cây thường, chưa kiểm tra ngân sách thực, node chọn thuộc tính và các ràng buộc riêng.</p><button data-nav="7">Xem từng đường và mod</button>')+
+ card("Gem chính · tăng cấp và chất lượng",changes(groupByKind("gem"),"Gem"))+
+ card(ROOT.replace?"Thử thay "+esc(ROOT.replace):"Thử thêm support",'<p>'+groupByKind("candidate").length+' / '+f(ROOT.gemCount)+' ứng viên theo bộ lọc của PoB, xét các gem hỗ trợ tương thích trong dữ liệu hiện tại. Gem thử có quality 0. Kiểm tra số socket, giới hạn hỗ trợ, chi phí, điều kiện kích hoạt và cấp yêu cầu.</p>'+changes(supports.slice(0,15),"Support có lợi")+detail("Các support đã thử",changes(groupByKind("candidate"),"Support")))+
+ card("Danh sách tìm đồ",'<p>Các dòng tăng chỉ số có trọng số trên bản sao Ring 1. Chọn từng dòng để đưa vào danh sách. Xác nhận loại đồ, tier và giá trên Trade. Thử món thật qua F9.</p>'+mods.map((x,i)=>'<label class="trade"><input type="checkbox" class="modpick" value="'+esc(x.name)+'" '+(i<3?"checked":"")+'><span>'+esc(x.name)+'<small>'+vi(x.name)+'</small></span>'+diff(x.score)+'</label>').join("")+'<textarea id="tradeText" rows="4" readonly></textarea><button id="copyMods">Sao chép</button> <a href="https://www.pathofexile.com/trade2" target="_blank" rel="noopener noreferrer">Mở Trade ↗</a>')
+}
+function swapMatrix(){
+ if(!ROOT.swaps.length)return ""
+ return gearAudit()+card("Đổi trang bị · từng kỹ năng",ROOT.swaps.map(s=>detail(esc(s.candidate||ROOT.candidate.name)+" → "+esc(s.slot),table(["Kỹ năng","Gốc","Thử","Δ","Δ DoT","Δ Crit (điểm %)"],(s.skills||[]).map(a=>{
+ let x=roster.find(x=>x.i===a.idx-1);if(!x)return ["Không xác định","—","—","—","—","—"]
+ let b=x.d.o,k=x.d.average?"AverageDamage":"CombinedDPS",v=a.out||{}
+ return [skillBtn(x,1)+(x.d.average?" · mỗi lần":""),f(b[k]),f(v[k]),diff(ratio(v[k],b[k])),f(delta(v.TotalDotDPS,b.TotalDotDPS)),f(delta(v.CritChance,b.CritChance))]
+ })))).join("")+'<p>Dấu — khi kỹ năng mất nguồn hoặc không tính được. Chỉ so bộ vũ khí liên quan. Các món được thử độc lập.</p>')
+}
+const snap={schema:"mm2",name:ROOT.build,skill:ROOT.name,at:ROOT.at,version:ROOT.version,config:ROOT.config,vals:{...B,FullDPS:P.FullDPS},gear:ROOT.items.map(x=>x.slot+" · "+x.name),swaps:ROOT.swaps.map(x=>({name:x.candidate,slot:x.slot,dps:x.out[dkey],ehp:x.out.TotalEHP}))}
+let past=[],prior=0
+try{past=JSON.parse(localStorage.getItem("manman2")||"[]");if(!Array.isArray(past))past=[];past=past.filter(x=>x?.schema==="mm2"&&x.vals&&Array.isArray(x.gear)).slice(0,30)}catch{}
+function download(name,txt,mime){
+ let a=document.createElement("a"),url=URL.createObjectURL(new Blob([txt],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+}
+function remember(){
+ try{localStorage.setItem("manman2",JSON.stringify(past.slice(0,30)));return true}catch{return false}
+}
+function historyUI(){
+ let other=past[prior],k="CombinedDPS"
+ return card("Nhật ký cục bộ",'<div class="stack"><button id="saveSnap">Lưu mốc hiện tại</button><button id="exportSnap">Xuất JSON</button><button id="exportPage">Lưu báo cáo HTML</button><button id="guide">Tải hướng dẫn build</button></div><p>Giữ tối đa 30 mốc trong trình duyệt nếu được phép. File HTML khác đường dẫn có thể dùng kho riêng. Dùng JSON để chuyển máy. HTML có thông tin build, mod và trang bị, hãy kiểm tra trước khi chia sẻ.</p><label>Nhập mốc JSON <input id="importSnap" type="file" accept=".json"></label><p id="storeMsg"></p>')+
+ (other?card("Đối chiếu build",'<div class="stack"><select id="prior">'+opts(Object.fromEntries(past.map((x,i)=>[i,x.name+" · "+x.at+" · "+x.skill])),prior)+'</select><button id="delSnap">Xóa mốc chọn</button></div>'+((other.skill!==snap.skill||other.version!==snap.version||JSON.stringify(other.config)!==JSON.stringify(snap.config))?tip("Khác kỹ năng, phiên bản hoặc cấu hình. Chênh lệch có thể đến từ điều kiện tính."):"")+table(["Chỉ số","Mốc đã lưu","Hiện tại","Δ"],Object.entries(metricNames).map(([k,label])=>[label,f(other.vals[k]),f(snap.vals[k]),diff(ratio(snap.vals[k],other.vals[k]))]))+
+ detail("Thay đổi trang bị",snap.gear.filter(g=>!other.gear.includes(g)).map(g=>'<p>+ '+esc(g)+'</p>').join("")+other.gear.filter(g=>!snap.gear.includes(g)).map(g=>'<p>− '+esc(g)+'</p>').join("")))+card("Các mốc gần nhất",'<p>DPS từng mốc từ cũ đến mới. Xem kỹ tên kỹ năng trước khi so.</p><div class="spark">'+past.slice().reverse().map(x=>'<i title="'+esc(x.at)+' · '+f(x.vals[k])+'" style="height:'+Math.max(.5,(Number(x.vals[k])||0)*100/Math.max(1,...past.map(y=>Number(y.vals[k])||0)))+'%"></i>').join("")+'</div>'+table(["Ngày","Build","Kỹ năng","DPS","EHP"],past.map(x=>[esc(x.at),esc(x.name),esc(x.skill),f(x.vals[k]),f(x.vals.TotalEHP)]))):tip("Lưu lần đầu trước khi thay đồ rồi tạo lại báo cáo để đối chiếu."))
+}
+function wire(i){
+ if($("mode"))$("mode").onchange=e=>{mode=e.target.value;go(i)}
+ if(i===9){fillGoals();for(let j=0;j<4;j++)$("tg"+j).oninput=fillGoals;stress();$("incoming").oninput=$("countHit").oninput=stress}
+ if(i===10){
+  runSim()
+  document.querySelectorAll("#content input,#content select").forEach(a=>a.oninput=runSim)
+  $("addStep").onclick=()=>{if(roster.length&&rotation.length<16)rotation.push([roster[0].i,1,100,0]);go(i)}
+  $("resetStep").onclick=()=>{rotation=roster.filter(x=>x.sk.main).map(x=>[x.i,3,100,0]);go(i)}
+  document.querySelectorAll("[data-remove]").forEach(a=>a.onclick=()=>{rotation.splice(+a.dataset.remove,1);go(i)})
+ }
+ if(i===11){
+  $("budget").onchange=e=>{limit=+e.target.value;go(i)}
+  let sync=()=>{$("tradeText").value=[...document.querySelectorAll(".modpick:checked")].map(x=>x.value).join("\n")}
+  document.querySelectorAll(".modpick").forEach(x=>x.onchange=sync);sync()
+  $("copyMods").onclick=async()=>{try{await navigator.clipboard.writeText($("tradeText").value);$("copyMods").textContent="Đã sao chép"}catch{$("tradeText").select();$("copyMods").textContent="Nhấn Ctrl+C"}}
+ }
+ if(i===12){
+  function add(x){past=[x,...past].slice(0,30);prior=0;let ok=remember();go(i);$("storeMsg").textContent=ok?"Đã lưu":"Chỉ lưu trong phiên này. Hãy xuất JSON."}
+  $("saveSnap").onclick=()=>add(snap)
+  $("exportSnap").onclick=()=>download("ManMan.json",JSON.stringify(snap,null,2),"application/json")
+  $("exportPage").onclick=()=>download("ManMan-report.html",initialPage,"text/html")
+  $("guide").onclick=()=>download("ManMan-build.txt",[ROOT.build,ROOT.name,"Cấu hình "+JSON.stringify(ROOT.config),...roster.map(x=>scopeName(x)+" · "+x.sk.tags.join(", ")+" · "+(x.d.supports||[]).join(" + ")),...snap.gear,$("guideBody").innerText].join("\n"),"text/plain;charset=utf-8")
+  $("importSnap").onchange=async e=>{try{let file=e.target.files[0];if(!file||file.size>500000)throw Error();let x=JSON.parse(await file.text());if(x.schema!=="mm2"||typeof x.name!=="string"||typeof x.skill!=="string"||!Array.isArray(x.gear)||!x.gear.every(y=>typeof y==="string")||!x.vals||typeof x.vals!=="object")throw Error();add(x)}catch{$("storeMsg").textContent="Tệp JSON không hợp lệ."}}
+  if($("prior")){$("prior").onchange=e=>{prior=+e.target.value;go(i)};$("delSnap").onclick=()=>{past.splice(prior,1);prior=0;remember();go(i)}}
+ }
+}
+function gearAudit(){
+ function issues(a){
+  const lines=[]
+  for(let k of ["Str","Dex","Int"])if(num(a[k])&&num(a["Req"+k])&&a[k]<a["Req"+k])lines.push("Thiếu "+f(a["Req"+k]-a[k])+" "+k)
+  for(let k of ["Fire","Cold","Lightning","Chaos"])if(a[k+"Resist"]<B[k+"Resist"])lines.push(types[k]+" "+pct(a[k+"Resist"]))
+  if(a.SpiritUnreserved<0)lines.push("Thiếu Spirit "+f(-a.SpiritUnreserved))
+  return lines.length?tip(lines.join(" · ")):"Đối chiếu điều kiện trang bị trong Items."
+ }
+ const set=ROOT.setTest
+ return (set?card("Thay đồng thời",changes([set],"Bộ trang bị")+issues(set.out)):"")+card("Xếp hạng từng món",objective()+table(["Tên · ô", "Điểm", "Δ "+dlabel,"Δ EHP","Cần kiểm tra"],ordered(ROOT.swaps).map(x=>[esc(x.candidate||ROOT.candidate.name)+" · "+esc(x.slot),diff(x.score),diff(ratio(x.out[dkey],B[dkey])),diff(ratio(x.out.TotalEHP,B.TotalEHP)),issues(x.out)]))+'<p>Điểm theo trọng số ở Kế hoạch & Trade. Muốn thử cả bộ, ghi tên ô PoB trên một dòng riêng trước mỗi món, ví dụ @Ring 1 và @Ring 2. Ngăn cách hai món bằng một dòng ===. So lại điều kiện món độc nhất và cặp vũ khí.</p>')
+}
+let targets=[B[dkey],B.TotalEHP,P.ManaRegen,P.EffectiveMovementSpeedMod].map((x,i)=>num(x)&&x>0?Math.round(x*100)/100:1)
+function goalCard(){
+ return card("Đạt bao nhiêu so với mục tiêu?",'<p>Nhập mốc bạn muốn đạt. Giá trị ban đầu lấy từ build hiện tại khi có. Mỗi thanh = giá trị hiện tại / mốc đã chọn. Đây là tiến độ cá nhân.</p>'+[dlabel,"EHP","Hồi mana / giây","Tốc độ chạy (hệ số)"].map((k,i)=>'<div class="row"><label>'+k+' '+field("tg"+i,targets[i],.01,1e14,.01)+'</label><div style="flex:1;min-width:115px" id="progress'+i+'"></div></div>').join(""))
+}
+function fillGoals(){
+ targets=targets.map((n,i)=>val("tg"+i))
+ ;[B[dkey],B.TotalEHP,P.ManaRegen,P.EffectiveMovementSpeedMod].forEach((a,i)=>{
+ let v=num(a)?100*a/targets[i]:null
+ $("progress"+i).innerHTML=bar(f(a),pct(v),v,i)
+ })
+}
+
+const initialPage="<!doctype html>"+document.documentElement.outerHTML
+$("content").addEventListener("click",e=>{let b=e.target.closest("[data-nav]");if(b)go(+b.dataset.nav)})
+
+go(ROOT.deep?9:R.requested&&!R.demo?6:0)
 </script></body></html>

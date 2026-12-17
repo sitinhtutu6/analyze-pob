@@ -30,7 +30,7 @@ if exist "%ROOT%\ManManVN.lua" if not exist "%ROOT%\ManManVN\installed-by-manman
 if exist "%ROOT%\ManManVN" if not exist "%ROOT%\ManManVN\installed-by-manman.txt" goto conflict
 if not exist "%ROOT%\ManManVN" mkdir "%ROOT%\ManManVN"
 if not exist "%ROOT%\ManManVN" goto failed
-> "%ROOT%\ManManVN\installed-by-manman.txt" echo ManMan VN 1.2.0
+> "%ROOT%\ManManVN\installed-by-manman.txt" echo ManMan VN 2.0.0
 if errorlevel 1 goto failed
 for %%L in (build copy view close hint) do (
   copy /y "%HERE%ManManVN\f7-%%L.png" "%ROOT%\ManManVN\f7-%%L.png" >nul || goto failed

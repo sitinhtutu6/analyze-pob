@@ -84,8 +84,11 @@ Implicits: 0
 	build.buildFlag=true
 	runCallback("OnFrame")
 	local xml=build:SaveDB("code")
-	local r=m.snapshot(build)
-	assert(build:SaveDB("code")==xml,"multiskill XML changed")
+	local r=m.snapshot(build,"@Ring 1\n"..ring.."\n===\n@Ring 2\n"..ring,nil,nil,true)
+ assert(#r.candidates==2 and #r.swaps==4 and r.setTest and r.setTest.out.Life>r.base.Life)
+ assert(#r.swaps[1].skills>=6 and #r.plans>0 and #r.tests>0 and #r.contexts==3)
+ print("DEEP",#r.plans,#r.tests,#r.contexts,#r.swaps,r.setTest.out.Life)
+ assert(build:SaveDB("code")==xml,"multiskill XML changed")
 	assert(#r.notes==0,table.concat(r.notes," / "))
 	local byName={}
 	for _,row in ipairs(r.active) do
@@ -213,8 +216,15 @@ launch.main.userPath=path.."-"
 local opened
 function Paste() return ring end
 function OpenURL(x) opened=x end
+local cancelXML=build:SaveDB("code")
+runCallback("OnKeyDown","F6")
+runCallback("OnFrame")
+runCallback("OnKeyDown","ESCAPE")
+runCallback("OnFrame")
+assert(not opened and cancelXML==build:SaveDB("code"))
+print("PASS cancel")
 for _,mode in ipairs({"HOTKEY","BUTTON"}) do
-for _,key in ipairs({"F8","F9","F10"}) do
+for _,key in ipairs(mode=="HOTKEY" and {"F6","F8","F9","F10"} or {"F8","F9","F10"}) do
 	if key=="F10" then build.itemsTab:CreateDisplayItemFromRaw(ring) end
 	opened=nil
 	if mode=="HOTKEY" then runCallback("OnKeyDown",key)
@@ -222,14 +232,14 @@ for _,key in ipairs({"F8","F9","F10"}) do
 		runCallback("OnKeyDown","F7")
 		launch.main.popups[1].controls[key]:Click()
 	end
-	for _=1,200 do runCallback("OnFrame") if opened then break end end
+	for _=1,2200 do runCallback("OnFrame") if opened then break end end
 	assert(opened==dest,key.." failed")
 	local file=assert(io.open(dest,"rb"))
 	local page=file:read("*a")
 	file:close()
 	assert(page:find("MANMAN") and not page:find("@@REPORT@@"))
 	local payload=require("dkjson").decode(page:match('id="data">(.-)</script>'))
-	assert(payload.requested==(key~="F8"))
+	assert(payload.requested==(key=="F9" or key=="F10") and payload.deep==(key=="F6"))
 	print(mode,key,#page,#payload.swaps)
 	os.remove(dest)
 end

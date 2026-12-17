@@ -1,0 +1,19 @@
+@Ring 1
+Rarity: RARE
+Phoenix Eye
+Gold Ring
+Implicits: 0
++110 to maximum Life
++32% to Fire Resistance
+30% increased Fire Damage
++60 to maximum Mana
+===
+@Ring 2
+Rarity: RARE
+Winter Star
+Gold Ring
+Implicits: 0
++75 to maximum Life
++32% to Cold Resistance
+30% increased Cold Damage
++60 to maximum Mana

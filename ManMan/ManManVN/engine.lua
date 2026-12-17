@@ -254,9 +254,10 @@ local function capture(D,b,E,main)
 end
 -- Use the identity checks used by PoB Full DPS. Group index alone loses
 -- extra granted effects and multiple actives socketed in the same group.
-local function perSkill(b,ct,ref,idx,occurrence)
+local function perSkill(b,ct,ref,idx,occurrence,override)
 	local calcs=ct.calcs
 	local ov={mainSocketGroup=idx,weaponSet=ref.socketGroup and ref.socketGroup.usingSkillSet}
+	for k,v in pairs(override or {}) do ov[k]=v end
 	local E=calcs.initEnv(b,"CALCULATOR",ov)
 	local chosen
 	for _,candidate in ipairs(E.player.activeSkillList or {}) do
@@ -268,8 +269,9 @@ local function perSkill(b,ct,ref,idx,occurrence)
 	end
 	if not chosen then error("Không khớp hiệu ứng, nhóm gem hoặc bộ vũ khí") end
 	E.player.mainSkill=chosen
-	E.buildBreakdown=true
+	E.buildBreakdown=not override
 	calcs.perform(E)
+	if override then local a=E.minion and E.minion.output and E.minion.output.CombinedDPS and E.minion or E.player return scalars(a.output,"CombinedDPS AverageDamage TotalDotDPS CritChance ManaCost IgniteDPS") end
 	local D={}
 	capture(D,b,E,false)
 	return D
@@ -337,7 +339,7 @@ local function scanAll(R,b,env,step)
 		R.selected=#R.active
 	end
 end
-local compareKeys="TotalEHP FullDPS Life LifeUnreserved Mana ManaUnreserved EnergyShield Armour Evasion PhysicalMaximumHitTaken FireMaximumHitTaken ColdMaximumHitTaken LightningMaximumHitTaken ChaosMaximumHitTaken FireResist LightningResist ColdResist ChaosResist EffectiveMovementSpeedMod BlockChance ManaRegen Str Int Dex"
+local compareKeys="TotalEHP FullDPS Life LifeUnreserved Mana ManaUnreserved EnergyShield Armour Evasion PhysicalMaximumHitTaken FireMaximumHitTaken ColdMaximumHitTaken LightningMaximumHitTaken ChaosMaximumHitTaken FireResist LightningResist ColdResist ChaosResist EffectiveMovementSpeedMod BlockChance ManaRegen Str Int Dex ReqStr ReqInt ReqDex SpiritUnreserved"
 local function summary(t,minion)
 	local a=scalars(t,compareKeys)
 	local d=scalars(minion and t.Minion or (not minion and t or {}),"CombinedDPS AverageDamage AverageHit Speed TotalDPS TotalDotDPS CritChance CritMultiplier HitChance IgniteDPS PoisonDPS BleedDPS ManaCost")
@@ -346,7 +348,10 @@ local function summary(t,minion)
 end
 local function compare(R,b,env,item,calc,step)
 	if not item or not item.base then error("PoB không nhận ra loại trang bị. Hãy sao chép toàn bộ item tiếng Anh.") end
-	R.candidate=itemInfo(item,"Đang thử")
+	local candidate=itemInfo(item,"Đang thử")
+ R.candidate=R.candidate or candidate
+ table.insert(R.candidates,candidate)
+ local count=#R.swaps
 	local tab=b.itemsTab
 	for slotName,slot in pairs(tab.slots) do
 		if not slot.inactive and (not slot.weaponSet or slot.weaponSet==env.weaponSet) and tab:IsItemValidForSlot(item,slotName)
@@ -354,11 +359,24 @@ local function compare(R,b,env,item,calc,step)
 			step("So sanh "..slotName)
 			local old=tab.items[slot.selItemId]
 			local o=calc({repSlotName=slotName,repItem=item},true)
-			R.swaps[#R.swaps+1]={slot=slotName,old=old and clean(old.name) or "Ô trống",out=summary(o,R.minion)}
+			local swap={slot=slotName,old=old and clean(old.name) or "Ô trống",out=summary(o,R.minion),candidate=candidate.name,skills={}}
+   table.insert(R.swaps,swap)
+   local counts={}
+   for j,ref in ipairs(env.player.activeSkillList or {}) do
+    local row=R.active[j]
+    local a=ref.activeEffect
+    local key=tostring(ref.socketGroup)..":"..tostring(a.srcInstance)..":"..tostring(a.grantedEffect.id)
+    counts[key]=(counts[key] or 0)+1
+    if row and row.enabled and (not slot.weaponSet or slot.weaponSet==row.weapon) then
+     step("So do / skill "..j)
+     local ok,result=pcall(perSkill,b,b.calcsTab,ref,row.index,counts[key],{repSlotName=slotName,repItem=item})
+     table.insert(swap.skills,{idx=j,out=ok and result or nil})
+    end
+   end
 		end
 	end
 	table.sort(R.swaps,function(a,b) return a.slot<b.slot end)
-	if #R.swaps==0 then R.notes[#R.notes+1]="Không có ô đang hoạt động phù hợp với item. Kiểm tra bộ vũ khí và loại đồ." end
+	if #R.swaps==count then R.notes[#R.notes+1]="Không có ô đang hoạt động phù hợp với item. Kiểm tra bộ vũ khí và loại đồ." end
 end
 local probes={
 	"+80 to maximum Life","+80 to maximum Mana","+30 to maximum Energy Shield","20% increased maximum Energy Shield",
@@ -395,7 +413,7 @@ end
 local function nodes(R,b,env,calc,step)
 	local targets={}
 	for id,n in pairs(b.spec.nodes) do
-		if not n.alloc and n.path and #n.path>=1 and #n.path<=3 and not n.ascendancyName and n.modKey~="" and not (env.grantedPassives or {})[id]
+		if not n.alloc and n.path and #n.path>=1 and #n.path<=(R.deep and 10 or 3) and not n.ascendancyName and n.modKey~="" and not (env.grantedPassives or {})[id]
 			and (n.type=="Normal" or n.type=="Notable" or n.type=="Keystone") and (not n.pathRoot or (n.pathRoot.allocMode or 0)==0) then
 			local valid=true
 			for _,z in ipairs(n.path) do
@@ -410,7 +428,13 @@ local function nodes(R,b,env,calc,step)
 		return a.id<b.id
 	end)
 	R.available=#targets
-	local cap=math.min(#targets,180)
+	if R.deep then
+  local buckets={}
+  for _,n in ipairs(targets) do local j=#n.path buckets[j]=buckets[j] or {} table.insert(buckets[j],n) end
+  targets={}
+  for i=1,360 do for j=1,10 do if buckets[j] and buckets[j][i] then table.insert(targets,buckets[j][i]) end end end
+ end
+ local cap=math.min(#targets,R.deep and 360 or 180)
 	for i=1,cap do
 		local n=targets[i]
 		step("Tinh duong di "..i.."/"..cap)
@@ -426,14 +450,185 @@ local function nodes(R,b,env,calc,step)
 		else R.skipped=R.skipped+1 end
 	end
 end
-function M.snapshot(b,raw,target,step)
+local function clone(t)
+ local c={}
+ for k,v in pairs(t or {}) do c[k]=v end
+ return c
+end
+local function compareSet(R,b,env,entries,step)
+ if #entries<2 then return end
+ local proxy=setmetatable({},{__index=b})
+ local tab=b.itemsTab
+ local copy=setmetatable({build=proxy,items=clone(tab.items),slots=clone(tab.slots),orderedSlots=clone(tab.orderedSlots)},{__index=tab})
+ proxy.itemsTab=copy
+ local chosen,labels={},{}
+ for i,row in ipairs(entries) do
+  local slot=tab.slots[row.slot]
+  assert(slot and not chosen[row.slot] and not slot.nodeId and not slot.inactive and not slot.parentSlot and (not slot.weaponSet or slot.weaponSet==env.weaponSet) and tab:IsItemValidForSlot(row.item,row.slot),"Ô không phù hợp hoặc bị trùng")
+  local id=-5000-i
+  local newSlot=setmetatable({selItemId=id},{__index=slot})
+  copy.slots[row.slot]=newSlot
+  for j,s in pairs(copy.orderedSlots) do if s==slot then copy.orderedSlots[j]=newSlot end end
+  row.item.id=id
+  copy.items[id]=row.item
+  chosen[row.slot]=true
+  table.insert(labels,row.slot.." = "..clean(row.item.name))
+ end
+ step("Thu ca bo")
+ local _,out=b.calcsTab.calcs.getMiscCalculator(proxy)
+ R.setTest={name=table.concat(labels," · "),out=summary(out,R.minion)}
+end
+
+local function alternatives(R,b,env,calc,step)
+ local main=env.player.mainSkill
+ local function trial(kind,label,ov)
+  step("Thu "..kind.." "..(#R.tests+1))
+  local ok,out=pcall(calc,ov,false)
+  if ok and out then
+   local r={kind=kind,name=clean(label),out=summary(out,R.minion)}
+   table.insert(R.tests,r)
+   return r
+  end
+  R.skipped=R.skipped+1
+ end
+ for _,k in ipairs({"None","Boss","Pinnacle"}) do
+  step("Muc tieu "..k)
+  local ok,result=pcall(function()
+   local proxy=setmetatable({},{__index=b})
+   local src=b.configTab
+   local cfg=setmetatable({build=proxy,configSets={},varControls={}},{__index=src})
+   proxy.configTab=cfg
+   local set=clone(src.configSets[src.activeConfigSetId])
+   cfg.configSets[src.activeConfigSetId]=set
+   set.input=clone(set.input)
+   set.placeholder=clone(set.placeholder)
+   cfg.input,cfg.placeholder=set.input,set.placeholder
+   set.input.enemyIsBoss=k
+   for key,control in pairs(src.varControls) do
+    local name=key
+    cfg.varControls[key]=setmetatable({SetPlaceholder=function(_,v) set.placeholder[name]=tonumber(v) end},{__index=control})
+   end
+   cfg:BuildModList()
+   local _,base=b.calcsTab.calcs.getMiscCalculator(proxy)
+   return summary(base,R.minion)
+  end)
+  if ok then table.insert(R.contexts,{name=k,out=result}) else table.insert(R.notes,"Mục tiêu "..k.." · "..clean(result):sub(1,120)) end
+ end
+ local keys={}
+ for id,n in pairs(b.spec.allocNodes or {}) do
+  if not n.ascendancyName and (n.allocMode or 0)==0 and (n.type=="Normal" or n.type=="Keystone" or n.type=="Notable") then table.insert(keys,id) end
+ end
+ table.sort(keys)
+ for _,id in ipairs(keys) do
+  local n=b.spec.allocNodes[id]
+  trial("node",n.dn.." #"..id,{removeNodes={[n]=true}})
+ end
+ for _,it in ipairs(R.items) do
+  local slot=b.itemsTab.slots[it.slot]
+  if slot and (slot.nodeId or slot.weaponSet) then
+   trial(slot.nodeId and "jewel" or "weapon",it.name.." · "..it.slot,{repSlotName=it.slot})
+  end
+ end
+ local group=main.socketGroup
+ if not group or not group.gemList or group.source then return end
+ local list=group.gemList
+ local used,replace={},nil
+ local function gemTest(index,gem,label,kind)
+  step("Gem "..(#R.tests+1))
+  local prev=list[index]
+  list[index]=gem
+  local ok,out=pcall(calc,{},false)
+  list[index]=prev
+  if ok and out then
+   table.insert(R.tests,{kind=kind,name=clean(label),out=summary(out,R.minion)})
+  else R.skipped=R.skipped+1 end
+ end
+ for i,g in ipairs(list) do
+  local data=g.gemData
+  if g.enabled and data and data.grantedEffect then
+   used[data.name]=true
+   if data.grantedEffect.support then
+    replace=replace or i
+    local copy=clone(g)
+    copy.enabled=false
+    gemTest(i,copy,data.name,"support")
+   elseif main.activeEffect.srcInstance==g then
+    for _,key in ipairs({"level","quality"}) do
+     local copy=clone(g)
+     copy[key]=(copy[key] or 0)+(key=="level" and 1 or 5)
+     if (key=="level" and copy[key]<=(data.naturalMaxLevel or 20)) or (key=="quality" and copy[key]<=20) then
+      gemTest(i,copy,data.name.." · "..key.." "..copy[key],"gem")
+     end
+    end
+   end
+  end
+ end
+ local pool={}
+ for id,data in pairs(b.data.gems or {}) do
+  local ge=data.grantedEffect
+  if ge and ge.support and not used[data.name] and not data.unreleased and not ge.fromItem then
+   local ok,allowed=pcall(calcLib.canGrantedEffectSupportActiveSkill,ge,main)
+   if ok and allowed then table.insert(pool,data) end
+  end
+ end
+ table.sort(pool,function(x,y)return x.name<y.name end)
+ R.gemCount=#pool
+ R.replace=replace and clean(list[replace].gemData.name) or ""
+ for i=1,#pool do
+  local g=pool[i]
+  local test={enabled=true,enableGlobal1=true,enableGlobal2=true,level=g.naturalMaxLevel or 1,quality=0,count=1,gemId=g.id,nameSpec=g.name,skillId=g.grantedEffectId,gemData=g}
+  gemTest(replace or #list+1,test,g.name,"candidate")
+ end
+end
+local function plan(R,b,calc,step)
+ local k=R.average and "AverageDamage" or "CombinedDPS"
+ local function gain(out,base,key)
+  local x,y=out[key],base[key]
+  if type(x)=="number" and type(y)=="number" and y>0 then return x/y-1 end
+  return 0
+ end
+ for _,budget in ipairs({5,10,20}) do
+  for _,w in ipairs({0,0.5,1}) do
+   local candidates={}
+   for _,x in ipairs(R.nodes) do
+    local score=(gain(x.out,R.base,k)*w+gain(x.out,R.base,"TotalEHP")*(1-w))/x.cost
+    if score>0 then table.insert(candidates,{x=x,score=score}) end
+   end
+   table.sort(candidates,function(x,y)return x.score>y.score end)
+   local set,names,prev={}, {},R.base
+   for i=1,math.min(50,#candidates) do
+    local n=b.spec.nodes[candidates[i].x.id]
+    local add,trial={},clone(set)
+    for j=#n.path,1,-1 do
+     local z=n.path[j]
+     if not trial[z] then trial[z]=true table.insert(add,clean(z.dn).." #"..z.id) end
+    end
+    if #add>0 and #names+#add<=budget then
+     step("Ke hoach "..budget.." diem")
+     local ok,out=pcall(calc,{addNodes=trial},false)
+     if ok and out then
+      local a=summary(out,R.minion)
+      if gain(a,prev,k)*w+gain(a,prev,"TotalEHP")*(1-w)>0 then
+       prev,set=a,trial
+       for _,label in ipairs(add) do table.insert(names,label) end
+      end
+     end
+    end
+    if #names>=budget then break end
+   end
+   if #names>0 then table.insert(R.plans,{budget=budget,w=w,path=names,out=prev}) end
+  end
+ end
+end
+
+function M.snapshot(b,raw,target,step,deep)
 	step=step or function() end
 	local ct=b.calcsTab
 	local env=assert(ct.mainEnv,"Missing mainEnv")
 	local p=env.player
 	local actor=(env.minion and env.minion.mainSkill and env.minion.output and env.minion.output.CombinedDPS) and env.minion or p
 	local s=actor.mainSkill
-	local R={schema=2,version=clean(launch.versionNumber),build=clean(b.buildName or b.name),level=p.level,weapon=env.weaponSet,at=os.date("%d/%m/%Y %H:%M"),
+	local R={schema=3,deep=deep or false,tests={},plans={},contexts={},candidates={},version=clean(launch.versionNumber),build=clean(b.buildName or b.name),level=p.level,weapon=env.weaponSet,at=os.date("%d/%m/%Y %H:%M"),
 		name=clean(s.activeEffect.grantedEffect.name),minion=actor~=p,average=s.skillData and s.skillData.showAverage or false,main=env.mainSocketGroup,
 		player=scalars(p.output),o=scalars(actor.output),config=scalars(b.configTab.input,"enemyIsBoss enemyLevel enemyPhysicalDamage enemyDamageType enemyIsShocked enemyIsFrozen enemyIsIgnited enemyIsChilled enemyIsMoving enemyFireResist enemyColdResist enemyLightningResist enemyChaosResist"),
 		mods={},passes={},items={},groups={},full={},active={},nodes={},probes={},swaps={},notes={},breakdown={},skipped=0,requested=raw~=nil or target~=nil}
@@ -469,7 +664,24 @@ function M.snapshot(b,raw,target,step)
 	if calc and R.base then
 		if R.requested then section("Thử đồ",function()
 			if raw then raw=raw:gsub("\r\n","\n") end
-			compare(R,b,env,target or new("Item"):Item(raw),calc,step)
+			if target then compare(R,b,env,target,calc,step)
+   else
+    local n=0
+    local entries={}
+    for block in (raw.."\n===\n"):gmatch("(.-)\n===\n") do
+     n=n+1
+     if n>10 then table.insert(R.notes,"Tối đa 10 món mỗi lượt.") break end
+     section("Món "..n,function()
+      block=block:match("^%s*(.-)%s*$")
+      local slot=block:match("^@([^\n]+)\n")
+      if slot then block=block:sub(#slot+3) end
+      local candidate=new("Item"):Item(block)
+      compare(R,b,env,candidate,calc,step)
+      if slot then table.insert(entries,{slot=slot,item=candidate}) end
+     end)
+    end
+    if #entries==n then section("Bộ đồ",compareSet,R,b,env,entries,step) end
+   end
 		end) end
 		section("Kỹ năng phụ",function()
 			for i,g in ipairs(R.groups) do
@@ -500,6 +712,10 @@ function M.snapshot(b,raw,target,step)
 		end)
 		section("Thử mod",probe,R,b,calc,step)
 		section("Đường đi",nodes,R,b,env,calc,step)
+  if R.deep then
+   section("Thử nâng cao",alternatives,R,b,env,calc,step)
+   section("Lộ trình",plan,R,b,calc,step)
+  end
 	end
 	return R
 end
